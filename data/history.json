@@ -1,8 +1,21 @@
 {
   "source": "香港赛马会",
   "sourceUrl": "https://bet.hkjc.com/ch/marksix/results",
-  "checkedAt": "2026-12-01T09:59:30.173Z",
+  "checkedAt": "2026-12-02T07:54:24.014Z",
   "draws": [
+    {
+      "issue": "26/126",
+      "date": "2026-12-01",
+      "main": [
+        9,
+        25,
+        33,
+        38,
+        42,
+        49
+      ],
+      "special": 11
+    },
     {
       "issue": "26/125",
       "date": "2026-11-28",
@@ -57374,15 +57387,15 @@
     }
   ],
   "nextDraw": {
-    "basedOnIssue": "26/125",
-    "issue": "26/126",
-    "date": "2026-12-01",
-    "weekday": "星期二",
+    "basedOnIssue": "26/126",
+    "issue": "26/127",
+    "date": "2026-12-03",
+    "weekday": "星期四",
     "time": null,
     "timeZone": "Asia/Hong_Kong",
     "status": "date_confirmed",
     "source": "香港赛马会",
     "sourceUrl": "https://bet.hkjc.com/ch/marksix",
-    "checkedAt": "2026-12-01T09:59:30.544Z"
+    "checkedAt": "2026-12-02T07:54:24.364Z"
   }
 }
