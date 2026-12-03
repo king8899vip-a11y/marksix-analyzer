@@ -1,7 +1,67 @@
 {
-  "generatedAt": "2026-12-03T10:09:08.281Z",
-  "latestResultIssue": "26/126",
+  "generatedAt": "2026-12-03T15:46:38.857Z",
+  "latestResultIssue": "26/127",
   "current": {
+    "targetIssue": "26/128",
+    "sourceThroughIssue": "26/127",
+    "generatedAt": "2026-12-03T15:46:38.848Z",
+    "model": "special-v2",
+    "top10": [
+      {
+        "rank": 1,
+        "number": 17,
+        "score": 39.01
+      },
+      {
+        "rank": 2,
+        "number": 42,
+        "score": 37.728
+      },
+      {
+        "rank": 3,
+        "number": 28,
+        "score": 35.655
+      },
+      {
+        "rank": 4,
+        "number": 29,
+        "score": 35.5
+      },
+      {
+        "rank": 5,
+        "number": 47,
+        "score": 35.484
+      },
+      {
+        "rank": 6,
+        "number": 35,
+        "score": 35.01
+      },
+      {
+        "rank": 7,
+        "number": 49,
+        "score": 34.371
+      },
+      {
+        "rank": 8,
+        "number": 13,
+        "score": 33.709
+      },
+      {
+        "rank": 9,
+        "number": 11,
+        "score": 33.272
+      },
+      {
+        "rank": 10,
+        "number": 8,
+        "score": 31.831
+      }
+    ],
+    "actualSpecial": null,
+    "hitRank": null
+  },
+  "previous": {
     "targetIssue": "26/127",
     "sourceThroughIssue": "26/126",
     "generatedAt": "2026-12-02T07:54:24.656Z",
@@ -58,92 +118,92 @@
         "score": 32.45
       }
     ],
-    "actualSpecial": null,
+    "actualSpecial": 46,
     "hitRank": null
-  },
-  "previous": {
-    "targetIssue": "26/126",
-    "sourceThroughIssue": "26/125",
-    "generatedAt": "2026-11-28T18:32:13.761Z",
-    "model": "special-v2",
-    "top10": [
-      {
-        "rank": 1,
-        "number": 28,
-        "score": 40.114
-      },
-      {
-        "rank": 2,
-        "number": 17,
-        "score": 38
-      },
-      {
-        "rank": 3,
-        "number": 29,
-        "score": 37.9
-      },
-      {
-        "rank": 4,
-        "number": 36,
-        "score": 36.75
-      },
-      {
-        "rank": 5,
-        "number": 8,
-        "score": 35.548
-      },
-      {
-        "rank": 6,
-        "number": 24,
-        "score": 34.756
-      },
-      {
-        "rank": 7,
-        "number": 11,
-        "score": 34.629
-      },
-      {
-        "rank": 8,
-        "number": 47,
-        "score": 34.112
-      },
-      {
-        "rank": 9,
-        "number": 42,
-        "score": 33.88
-      },
-      {
-        "rank": 10,
-        "number": 35,
-        "score": 33.17
-      }
-    ],
-    "actualSpecial": 11,
-    "hitRank": 7
   },
   "recent20": {
     "1": {
       "hits": 0,
-      "total": 7,
+      "total": 8,
       "rate": 0
     },
     "3": {
       "hits": 0,
-      "total": 7,
+      "total": 8,
       "rate": 0
     },
     "6": {
       "hits": 0,
-      "total": 7,
+      "total": 8,
       "rate": 0
     },
     "10": {
       "hits": 1,
-      "total": 7,
-      "rate": 14.29
+      "total": 8,
+      "rate": 12.5
     }
   },
   "verifiedHistory": [
+    {
+      "targetIssue": "26/127",
+      "sourceThroughIssue": "26/126",
+      "generatedAt": "2026-12-02T07:54:24.656Z",
+      "model": "special-v2",
+      "top10": [
+        {
+          "rank": 1,
+          "number": 36,
+          "score": 41
+        },
+        {
+          "rank": 2,
+          "number": 17,
+          "score": 37.755
+        },
+        {
+          "rank": 3,
+          "number": 28,
+          "score": 37.659
+        },
+        {
+          "rank": 4,
+          "number": 42,
+          "score": 36.554
+        },
+        {
+          "rank": 5,
+          "number": 29,
+          "score": 36
+        },
+        {
+          "rank": 6,
+          "number": 47,
+          "score": 35.898
+        },
+        {
+          "rank": 7,
+          "number": 35,
+          "score": 35.19
+        },
+        {
+          "rank": 8,
+          "number": 24,
+          "score": 33.961
+        },
+        {
+          "rank": 9,
+          "number": 8,
+          "score": 33.014
+        },
+        {
+          "rank": 10,
+          "number": 11,
+          "score": 32.45
+        }
+      ],
+      "actualSpecial": 46,
+      "hitRank": null
+    },
     {
       "targetIssue": "26/126",
       "sourceThroughIssue": "26/125",
@@ -565,6 +625,6 @@
       "hitRank": null
     }
   ],
-  "archivedCount": 8,
+  "archivedCount": 9,
   "note": "仅纳入已留档的逐期预测；无预测档案的历史期数不补造记录。"
 }
