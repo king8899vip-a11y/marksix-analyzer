@@ -60,7 +60,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/predictions data/snapshot.json data/history.json data/machine-comparison.json draw number zodiac special machine archive search index.html 404.html sitemap.xml robots.txt
+          git add data/predictions data/snapshot.json data/history.json data/machine-comparison.json draw number zodiac special machine archive search methodology index.html 404.html sitemap.xml robots.txt
           if ! git diff --cached --quiet; then
             git commit -m 'Update verified HKJC draw results'
             git pull --rebase origin main
