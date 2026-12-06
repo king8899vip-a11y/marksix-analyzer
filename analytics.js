@@ -1,3 +1,4 @@
+(()=>{const base=new URL('.',document.currentScript.src);const s=document.createElement('script');s.src=new URL('admin-content.js?v=1',base).href;s.defer=true;document.head.append(s)})();
 (()=>{const base=new URL('.',document.currentScript.src);const script=document.createElement('script');script.src=new URL('language-toggle.js?v=4',base).href;script.defer=true;document.head.append(script)})();
 (()=>{
  const token=window.APP_CONFIG?.CLOUDFLARE_ANALYTICS_TOKEN;
