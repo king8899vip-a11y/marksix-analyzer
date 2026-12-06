@@ -12,6 +12,7 @@ on:
       - 'scripts/update-results.mjs'
       - 'scripts/hkjc-request.json'
       - 'scripts/generate-pages.mjs'
+      - 'scripts/test-seo.mjs'
       - 'scripts/generate-portal.mjs'
       - 'scripts/generate-comparison.mjs'
       - 'analytics.js'
@@ -55,6 +56,7 @@ jobs:
         run: |
           node scripts/test-comparison.mjs
           node scripts/generate-pages.mjs
+          node scripts/test-seo.mjs
           node scripts/lock-special-prediction.mjs
       - name: Save verified results
         run: |
