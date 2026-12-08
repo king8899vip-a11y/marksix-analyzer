@@ -3,7 +3,7 @@
  const root=new URL('.',current.src);
  const target=document.querySelector('#home')||document.querySelector('main');
  if(!target)return;
- fetch(new URL('data/admin-content.json',root),{cache:'no-cache',credentials:'omit'})
+ fetch(new URL('admin/public/content.json',root),{cache:'no-store',credentials:'omit',redirect:'error'})
  .then(r=>{if(!r.ok)throw Error();return r.json()})
  .then(data=>{
   if(data.version!==1||!Array.isArray(data.items))return;
