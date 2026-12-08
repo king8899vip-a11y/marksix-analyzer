@@ -1,0 +1,17 @@
+{
+  // Deployment template only: fill in the dedicated database ID and zone ID after approval.
+  // No credential belongs in this file or the repository.
+  "name": "yjyq-admin-isolated",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "yjyq.com/admin", "zone_name": "yjyq.com" },
+    { "pattern": "yjyq.com/admin/*", "zone_name": "yjyq.com" }
+  ],
+  "d1_databases": [
+    { "binding": "ADMIN_DB", "database_name": "yjyq-admin-content", "database_id": "REPLACE_WITH_APPROVED_ISOLATED_DATABASE_ID" }
+  ],
+  "vars": { "CF_ANALYTICS_ZONE_ID": "REPLACE_WITH_YJYQ_ZONE_ID" }
+}
