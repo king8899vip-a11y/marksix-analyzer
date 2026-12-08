@@ -8,7 +8,7 @@
  .then(data=>{
   if(data.version!==1||!Array.isArray(data.items))return;
   const items=data.items.filter(x=>x&&['notice','article'].includes(x.kind)&&typeof x.title==='string'&&typeof x.body==='string').slice(0,500);
-  if(!items.length)return;
+  if(!items.length||document.getElementById('managed-content'))return;
   items.sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||String(b.updatedAt).localeCompare(String(a.updatedAt)));
   const box=document.createElement('section');box.id='managed-content';box.className='card';box.setAttribute('aria-labelledby','managed-content-heading');
   const heading=document.createElement('h2');heading.id='managed-content-heading';heading.textContent='网站公告与文章';box.append(heading);
