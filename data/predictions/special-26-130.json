@@ -1,0 +1,59 @@
+{
+  "model": "special-v2",
+  "targetIssue": "26/130",
+  "sourceThroughIssue": "26/129",
+  "generatedAt": "2026-12-08T19:49:34.442Z",
+  "top10": [
+    {
+      "rank": 1,
+      "number": 42,
+      "score": 39.877
+    },
+    {
+      "rank": 2,
+      "number": 28,
+      "score": 37.545
+    },
+    {
+      "rank": 3,
+      "number": 8,
+      "score": 37.013
+    },
+    {
+      "rank": 4,
+      "number": 13,
+      "score": 36.718
+    },
+    {
+      "rank": 5,
+      "number": 17,
+      "score": 36.47
+    },
+    {
+      "rank": 6,
+      "number": 11,
+      "score": 36.465
+    },
+    {
+      "rank": 7,
+      "number": 35,
+      "score": 36.2
+    },
+    {
+      "rank": 8,
+      "number": 49,
+      "score": 36.043
+    },
+    {
+      "rank": 9,
+      "number": 47,
+      "score": 35.207
+    },
+    {
+      "rank": 10,
+      "number": 20,
+      "score": 31.345
+    }
+  ],
+  "status": "locked-before-result"
+}
