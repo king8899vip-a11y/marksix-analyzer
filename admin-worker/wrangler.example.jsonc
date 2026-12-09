@@ -13,5 +13,12 @@
   "d1_databases": [
     { "binding": "ADMIN_DB", "database_name": "yjyq-admin-content", "database_id": "REPLACE_WITH_APPROVED_ISOLATED_DATABASE_ID" }
   ],
+  "services": [
+    {
+      "binding": "LEGACY_TRAFFIC_SUMMARY",
+      "service": "marksix-traffic",
+      "entrypoint": "LegacyTrafficSummary"
+    }
+  ],
   "vars": { "CF_ANALYTICS_ZONE_ID": "REPLACE_WITH_YJYQ_ZONE_ID" }
 }
