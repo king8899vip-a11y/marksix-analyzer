@@ -80,7 +80,7 @@ async function put(path,html){
  html=html.replace('<p class="fineprint">',enrichSeo(path)+'<p class="fineprint">');
  html=html.replaceAll('/marksix-analyzer/',relative);
  html=html.replace("</head>",'<link rel="canonical" href="'+canonicalBase+'/'+path.replace('index.html','')+'">'+seoMetadata(path,title,description)+'</head>');
- html=toTraditional(html.replace('</body>','<script type="module" src="'+relative+'locale-zh-hant.js?v=2.1.2"></script></body>'));
+ html=toTraditional(html.replace('</body>','<script type="module" src="'+relative+'locale-zh-hant.js?v=2.1.3"></script></body>'));
  const u=new URL(path,root);await mkdir(new URL('./',u),{recursive:true});await writeFile(u,html);
 }
 
