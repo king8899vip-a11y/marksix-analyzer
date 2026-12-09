@@ -27,10 +27,57 @@ function seoMetadata(path,title,description){
  return '<script type="application/ld+json">'+jsonLd(page)+'</script>';
 }
 const shell=(title,desc,body)=>`<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/marksix-analyzer/styles.css?v=3.2.7"><link rel="stylesheet" href="/marksix-analyzer/font-accessibility.css?v=1.0.3"></head><body><div class="app-shell"><header class="topbar"><div><div class="brand">六合彩数据中心</div><div class="subtitle">Mark Six Data Hub · 历史数据统计</div></div><button id="themeBtn" class="icon-btn" type="button" aria-label="切换黑白主题">◐</button></header><main><nav class="portal-breadcrumbs" aria-label="资料导航"><a href="/marksix-analyzer/">首页</a><a href="/marksix-analyzer/draw/">开奖</a><a href="/marksix-analyzer/number/">号码</a><a href="/marksix-analyzer/zodiac/">生肖</a><a href="/marksix-analyzer/search/">搜索</a></nav>${body}<p class="fineprint"><a href="/marksix-analyzer/">返回数据中心</a> · 历史统计不代表未来开奖概率。</p></main></div><script src="/marksix-analyzer/theme-sync.js?v=1.0.0" defer></script><script src="/marksix-analyzer/config.js?v=3.1.1" defer></script><script src="/marksix-analyzer/analytics.js?v=3.1.1" defer></script></body></html>`;
+function enrichSeo(path){
+ const pad=n=>String(n).padStart(2,'0');
+ const hLink=d=>'<a href="/marksix-analyzer/draw/'+d.issue.replace('/','-')+'/">'+d.issue+'</a>';
+ const details=path.match(/^draw\/(\d{2})-(\d{3})\/index\.html$/);
+ if(details){
+  const idx=fifth.findIndex(d=>d.issue===details[1]+'/'+details[2]);
+  if(idx<0)return '';
+  const d=fifth[idx],previous=idx>0?fifth[idx-1]:null;
+  const repeats=previous?d.main.filter(n=>previous.main.includes(n)):[];
+  const summary=d.main.map(n=>{
+   const prev=[...fifth.slice(0,idx)].reverse().find(x=>x.main.includes(n));
+   return '<tr><th style="padding:8px"><a href="/marksix-analyzer/number/'+pad(n)+'/">'+pad(n)+'</a></th><td style="padding:8px">'+(prev?hLink(prev)+'（'+prev.date+'）':'本样本首次出现')+'</td></tr>';
+  }).join('');
+  return '<section class="card explanation"><h2>当期号码历史对照</h2><p>这组数据来自当前已收录的第五代搅珠机历史记录，并非未来预测。</p>'+
+    (previous?'<p>与上一期 '+hLink(previous)+' 相比，6个正选号码中共有<strong>'+repeats.length+'</strong>个重复：'+(repeats.map(pad).join('、')||'无')+'。</p>':'<p>本期是第五代样本的首期，没有可对照的更早样本。</p>')+
+    '<div style="overflow-x:auto"><table><caption>正选号码在本期之前的最近一次正选记录</caption><thead><tr><th>号码</th><th>上一出现期数</th></tr></thead><tbody>'+summary+'</tbody></table></div>'+
+    '<p>特别号 <a href="/marksix-analyzer/number/'+pad(d.special)+'/">'+pad(d.special)+'</a>，对应2026年生肖为'+(CN[Object.keys(Z).find(k=>Z[k].includes(d.special))]||'未知')+'。号码对应年份仅限2026年适用，不用于其他年份。</p></section>';
+ }
+ const number=path.match(/^number\/(\d{2})\/index\.html$/);
+ if(number){
+  const n=Number(number[1]),last=[...fifth].reverse().find(d=>d.main.includes(n)||d.special===n);
+  const wins=[10,20,50].map(size=>{
+   const rows=fifth.slice(-size);
+   return '<tr><th>最近'+rows.length+'期</th><td>'+rows.filter(d=>d.main.includes(n)).length+'</td><td>'+rows.filter(d=>d.special===n).length+'</td></tr>';
+  }).join('');
+  return '<section class="card explanation"><h2>'+pad(n)+'号近10／20／50期出现次数</h2><p>正选与特别号分开计数，方便对照历史频率，不用于预测后续开奖。</p><div style="overflow-x:auto"><table><thead><tr><th>样本范围</th><th>正选出现</th><th>特别号出现</th></tr></thead><tbody>'+wins+'</tbody></table></div>'+
+   '<p>最近一次出现：'+(last?hLink(last)+'，开奖日期'+last.date+(last.special===n?'（特别号）':'（正选）'):'第五代样本中尚无记录')+'。</p></section>';
+ }
+ const zodiac=path.match(/^zodiac\/([a-z]+)\/index\.html$/);
+ if(zodiac&&Z[zodiac[1]]){
+  const nums=Z[zodiac[1]];
+  const wins=[10,20,50].map(size=>{
+   const rows=fifth.slice(-size);
+   return '<tr><th>最近'+rows.length+'期</th><td>'+rows.filter(d=>nums.some(n=>d.main.includes(n)||d.special===n)).length+'</td><td>'+rows.filter(d=>nums.includes(d.special)).length+'</td></tr>';
+  }).join('');
+  return '<section class="card explanation"><h2>生肖近10／20／50期命中统计</h2><p>当期7个号码里只要有任何1个属于该生肖，就计为命中1期；同期开奖重复出现不重复计数。特别号计数单独列示。</p><div style="overflow-x:auto"><table><thead><tr><th>范围</th><th>命中期数</th><th>特别号期数</th></tr></thead><tbody>'+wins+'</tbody></table></div><p>当前2026年生肖号码为：'+nums.map(n=>'<a href="/marksix-analyzer/number/'+pad(n)+'/">'+pad(n)+'</a>').join('、')+'。</p></section>';
+ }
+ if(path==='special/index.html'){
+  const wins=[20,50,fifth.length].map(size=>{
+   const rows=fifth.slice(-size);
+   return '<tr><th>最近'+rows.length+'期</th><td>'+rows.length+'</td><td>'+new Set(rows.map(d=>d.special)).size+'</td></tr>';
+  }).join('');
+  return '<section class="card explanation"><h2>特别号统计范围与常见问题</h2><div style="overflow-x:auto"><table><thead><tr><th>范围</th><th>开奖期数</th><th>出现过的不同特别号</th></tr></thead><tbody>'+wins+'</tbody></table></div><h3>特别号长期没开，下一期更容易出现吗？</h3><p>不能这样推断。公平抽取时，任意指定号码成为特别号的理论概率均为1/49，历史遗漏不会提高其下次出现概率。</p><p>本站将历史统计与开奖前锁定的观察池预测严格区分，避免事后补算预测成绩。</p></section>';
+ }
+ return '';
+}
 async function put(path,html){
  const relative='../'.repeat(path.split('/').length-1)||'./';
  const title=html.match(/<title>([^<]*)<\/title>/)?.[1]||'六合彩数据中心';
  const description=html.match(/<meta name="description" content="([^"]*)"/)?.[1]||'';
+ html=html.replace('<p class="fineprint">',enrichSeo(path)+'<p class="fineprint">');
  html=html.replaceAll('/marksix-analyzer/',relative);
  html=html.replace("</head>",'<link rel="canonical" href="'+canonicalBase+'/'+path.replace('index.html','')+'">'+seoMetadata(path,title,description)+'</head>');
  html=toTraditional(html.replace('</body>','<script type="module" src="'+relative+'locale-zh-hant.js?v=2.0.0"></script></body>'));
