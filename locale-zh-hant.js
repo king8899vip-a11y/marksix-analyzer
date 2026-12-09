@@ -6,7 +6,7 @@ let language='zh-Hant';
 try{if(localStorage.getItem(storageKey)==='zh-Hans')language='zh-Hans';}catch{}
 const textCache=new WeakMap(),attrCache=new WeakMap();
 const attrs=['placeholder','title','aria-label','alt'];
-const skip='script,style,code,pre,textarea,[translate="no"]';
+const skip='script,style,code,pre,textarea,[translate="no"],[data-language-toggle]';
 const translate=s=>language==='zh-Hans'?toSimplified(s):toTraditional(s);
 let pending=false;
 function updateText(node){
