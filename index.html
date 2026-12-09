@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-Hant">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -20,10 +20,11 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar"><div><div class="brand">六合彩数据中心</div><div class="subtitle">开奖 · 号码 · 生肖资料</div></div><button id="themeBtn" class="icon-btn" aria-label="切换主题">◐</button></header>
+    <header class="topbar"><div><div class="brand">六合彩數據中心</div><div class="subtitle">開獎 · 號碼 · 生肖資料</div></div><button id="themeBtn" class="icon-btn" aria-label="切换主题">◐</button></header>
     <main>
       <section id="home" class="page active">
-        <section class="draw-result-box card" aria-labelledby="latestDrawTitle"><div class="draw-result-heading"><h2 id="latestDrawTitle">香港六合彩</h2><button id="drawVideoOpen" type="button" aria-haspopup="dialog" aria-controls="drawVideoDialog">▶ 官方演示短片（非直播）</button></div><p id="latestMeta" class="muted"></p><div class="latest-card"><div id="latestBalls" class="balls"></div><div class="special-wrap"><span>特别号</span><div id="specialBall"></div></div></div><p id="nextDrawSchedule" class="next-draw-schedule">下期开奖时间：2026年12月10日 21点30分，星期四</p><a class="official-live-link" href="https://www.hkjc.com/jctv/" target="_blank" rel="noopener noreferrer">▶ 官方开奖直播 · 前往 HKJC TV ↗</a><p class="draw-video-note">开奖现场为官方演示短片，非实时直播。</p></section>
+        <section class="draw-result-box card" aria-labelledby="latestDrawTitle"><div class="draw-result-heading"><h1 id="latestDrawTitle">香港六合彩最新開獎結果</h1><button id="drawVideoOpen" type="button" aria-haspopup="dialog" aria-controls="drawVideoDialog">▶ 官方演示短片（非直播）</button></div><p id="latestMeta" class="muted"></p><div class="latest-card"><div id="latestBalls" class="balls"></div><div class="special-wrap"><span>特别号</span><div id="specialBall"></div></div></div><p id="nextDrawSchedule" class="next-draw-schedule">下期开奖时间：2026年12月10日 21点30分，星期四</p><a class="official-live-link" href="https://www.hkjc.com/jctv/" target="_blank" rel="noopener noreferrer">▶ 官方开奖直播 · 前往 HKJC TV ↗</a><p class="draw-video-note">开奖现场为官方演示短片，非实时直播。</p></section>
+        <section class="v2-intro card" aria-label="網站資料說明"><p>YJYQ 提供香港六合彩最新開獎結果、歷年開獎紀錄、01–49 號碼、12 生肖、特別號與第五代攪珠機的可核對歷史數據。開獎資料按官方公布更新，統計僅用作資料研究，不代表未來中獎機率。</p><p><a href="./methodology/">了解統計方法與數據來源</a> · <a href="./machine/compare/">查看第四、第五代攪珠機比較</a></p></section>
         <form class="portal-search card" action="./search/" method="get" role="search"><label class="search-label" for="portalQuery">搜索资料</label><div><input id="portalQuery" name="q" type="search" maxlength="40" placeholder="搜索号码、生肖、期号" required><button class="primary" type="submit">查找</button></div></form>
         <nav class="portal-categories grid-2" aria-label="资料分类"><a class="card action-card" href="./draw/"><b>开奖记录</b><small>最新开奖与历年记录</small></a><a class="card action-card" href="./number/"><b>号码资料</b><small>01–49 独立号码页面</small></a><a class="card action-card" href="./zodiac/"><b>生肖资料</b><small>12 生肖与号码对照</small></a><a class="card action-card" href="./special/"><b>特别号历史统计</b><small>查看01–49号的历史次数</small></a></nav>
         <div class="section-head"><h2>最近20期开奖记录</h2><span class="muted">按期号从新到旧 · 点击展开</span></div>
@@ -58,5 +59,6 @@
   <script src="./analytics.js?v=3.2.5" defer></script>
   <script src="./draw-video.js?v=3.3.2" defer></script>
   <script src="./admin-content.js?v=2.0.0" defer></script>
+  <script type="module" src="./locale-zh-hant.js?v=2.0.0"></script>
 </body>
 </html>
