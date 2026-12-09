@@ -35,14 +35,10 @@ assert(zodiac.includes('近10／20／50期'),'Zodiac windows missing');
 assert(method.includes('數據')&&method.includes('來源'),'Methodology page missing content');
 assert(homepage.includes('香港六合彩最新開獎結果'),'Homepage latest-draw H1 missing');
 assert(homepage.includes('lang="zh-Hant"'),'Homepage Traditional Chinese locale missing');
-assert(homepage.includes('font-controls.js?v=1.0.0'),'Homepage text-size control missing');
 assert(homepage.includes('font-accessibility.css?v=1.0.4'),'Homepage responsive typography missing');
-const fontControl=await read('font-controls.js');
-assert(fontControl.includes('yjyq-font-size'),'Persistent font-size preference missing');
-assert(fontControl.includes('sizes=[0,2,4]'),'Three font-size levels missing');
+assert(!homepage.includes('font-controls.js'),'Removed extra A button is still referenced');
 for(const html of [draw,number,zodiac,method]){
  assert(html.includes('lang="zh-Hant"'),'Traditional Chinese page language missing');
  assert(html.includes('locale-zh-hant.js'),'Runtime locale localization missing');
- assert(html.includes('font-controls.js?v=1.0.0'),'Responsive text-size control missing on generated page');
 }
 console.log('SEO publishing checks PASS, entries='+urls.length+', latest='+latest.issue);
