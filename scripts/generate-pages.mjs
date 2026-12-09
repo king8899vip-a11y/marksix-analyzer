@@ -26,7 +26,7 @@ function seoMetadata(path,title,description){
  if(row)page.dateModified=row.date;
  return '<script type="application/ld+json">'+jsonLd(page)+'</script>';
 }
-const shell=(title,desc,body)=>`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/marksix-analyzer/styles.css?v=3.2.7"><link rel="stylesheet" href="/marksix-analyzer/font-accessibility.css?v=1.0.3"></head><body><div class="app-shell"><header class="topbar"><div><div class="brand">六合彩数据中心</div><div class="subtitle">Mark Six Data Hub · 历史数据统计</div></div><button id="themeBtn" class="icon-btn" type="button" aria-label="切换黑白主题">◐</button></header><main><nav class="portal-breadcrumbs" aria-label="资料导航"><a href="/marksix-analyzer/">首页</a><a href="/marksix-analyzer/draw/">开奖</a><a href="/marksix-analyzer/number/">号码</a><a href="/marksix-analyzer/zodiac/">生肖</a><a href="/marksix-analyzer/search/">搜索</a></nav>${body}<p class="fineprint"><a href="/marksix-analyzer/">返回数据中心</a> · 历史统计不代表未来开奖概率。</p></main></div><script src="/marksix-analyzer/theme-sync.js?v=1.0.0" defer></script><script src="/marksix-analyzer/config.js?v=3.1.1" defer></script><script src="/marksix-analyzer/analytics.js?v=3.1.1" defer></script></body></html>`;
+const shell=(title,desc,body)=>`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/marksix-analyzer/styles.css?v=3.2.8"><link rel="stylesheet" href="/marksix-analyzer/font-accessibility.css?v=1.0.3"></head><body><div class="app-shell"><header class="topbar"><div><div class="brand">六合彩数据中心</div><div class="subtitle">Mark Six Data Hub · 历史数据统计</div></div><button id="themeBtn" class="icon-btn" type="button" aria-label="切换黑白主题">◐</button></header><main><nav class="portal-breadcrumbs" aria-label="资料导航"><a href="/marksix-analyzer/">首页</a><a href="/marksix-analyzer/draw/">开奖</a><a href="/marksix-analyzer/number/">号码</a><a href="/marksix-analyzer/zodiac/">生肖</a><a href="/marksix-analyzer/search/">搜索</a></nav>${body}<p class="fineprint"><a href="/marksix-analyzer/">返回数据中心</a> · 历史统计不代表未来开奖概率。</p></main></div><script src="/marksix-analyzer/theme-sync.js?v=1.0.0" defer></script><script src="/marksix-analyzer/config.js?v=3.1.1" defer></script><script src="/marksix-analyzer/analytics.js?v=3.1.1" defer></script></body></html>`;
 function enrichSeo(path){
  const pad=n=>String(n).padStart(2,'0');
  const hLink=d=>'<a href="/marksix-analyzer/draw/'+d.issue.replace('/','-')+'/">'+d.issue+'</a>';
@@ -80,7 +80,7 @@ async function put(path,html){
  html=html.replace('<p class="fineprint">',enrichSeo(path)+'<p class="fineprint">');
  html=html.replaceAll('/marksix-analyzer/',relative);
  html=html.replace("</head>",'<link rel="canonical" href="'+canonicalBase+'/'+path.replace('index.html','')+'">'+seoMetadata(path,title,description)+'</head>');
- html=toTraditional(html.replace('</body>','<script type="module" src="'+relative+'locale-zh-hant.js?v=2.0.0"></script></body>'));
+ html=toTraditional(html.replace('</body>','<script type="module" src="'+relative+'locale-zh-hant.js?v=2.1.0"></script></body>'));
  const u=new URL(path,root);await mkdir(new URL('./',u),{recursive:true});await writeFile(u,html);
 }
 
