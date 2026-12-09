@@ -14,6 +14,8 @@ on:
       - 'scripts/generate-pages.mjs'
       - 'scripts/traditionalize.mjs'
       - 'locale-zh-hant.js'
+      - 'font-controls.js'
+      - 'font-accessibility.css'
       - 'scripts/test-seo.mjs'
       - 'scripts/generate-portal.mjs'
       - 'scripts/generate-comparison.mjs'
