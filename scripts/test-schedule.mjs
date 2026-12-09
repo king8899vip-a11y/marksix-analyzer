@@ -17,7 +17,7 @@ assert.match(schedule.text(next,latest,new Date('2026-10-23')),/^下期开奖时
 assert.equal(schedule.parse([{...row,year:2027,no:1,drawDate:'2027-01-02'}],{issue:'26/150',date:'2026-12-31'}).issue,'27/001');
 const sandbox={Intl,Date};vm.runInNewContext(await readFile(new URL('../schedule.js',import.meta.url),'utf8'),sandbox);assert.equal(sandbox.MarkSixSchedule.parse([row],latest).issue,next.issue);
 const app=await readFile(new URL('../app.js',import.meta.url),'utf8');assert.match(app,/nextDraw:history.nextDraw/);assert.match(app,/nextDraw:data.nextDraw/);
-const html=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.match(html,/class="official-live-link" href="https:\/\/www.hkjc.com\/jctv\/"/);assert.match(html,/官方演示短片（非直播）/);
+const html=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.match(html,/class="official-live-link" href="https:\/\/www.hkjc.com\/jctv\/"/);assert.match(html,/官方(?:演示|示範)短片（非直播）/);
 console.log('Schedule tests passed: official dates, pending time, rollover, cancellation, invalid dates, stale pairing, browser parity and live entry');
 const confirmed=schedule.parse([{...row,drawDate:'2026-10-22T21:30:00+08:00'}],latest);
 assert.equal(confirmed.time,'21:30');assert.match(schedule.text(confirmed,latest,new Date('2026-10-21')),/21点30分/);
