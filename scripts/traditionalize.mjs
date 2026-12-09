@@ -9,3 +9,26 @@ export function toTraditional(text){
  for(const [a,b] of phrases)result=result.split(a).join(b);
  return [...result].map(c=>characters.get(c)||c).join('');
 }
+
+/* Reverse the same presentation dictionary for the optional Simplified view.
+   Explicit phrase overrides handle ambiguous character variants in site UI. */
+const simplifiedPhrases=[
+ ['開獎紀錄','开奖记录'],['開獎結果','开奖结果'],['最新開獎結果','最新开奖结果'],
+ ['歷史紀錄','历史记录'],['數據中心','数据中心'],['號碼資料','号码资料'],
+ ['攪珠機','搅珠机'],['特別號','特别号'],['正選號碼','正选号码'],
+ ['生肖號碼','生肖号码'],['搜尋','搜索'],['香港賽馬會','香港赛马会'],
+ ['官方示範','官方演示'],['資料來源','资料来源'],['資料導覽','资料导航'],
+ ['統計方法','统计方法'],['出現次數','出现次数'],['最近紀錄','最近记录'],
+ ['機率','概率'],['後台','后台']
+];
+const reverseCharacters=new Map([...characters].map(([a,b])=>[b,a]));
+// Context-specific characters whose conversion would otherwise be ambiguous.
+reverseCharacters.set('裡','里');
+reverseCharacters.set('臺','台');
+reverseCharacters.set('著','着');
+export function toSimplified(text){
+ if(typeof text!=='string'||!text)return text;
+ let result=text;
+ for(const [a,b] of simplifiedPhrases)result=result.split(a).join(b);
+ return [...result].map(c=>reverseCharacters.get(c)||c).join('');
+}
