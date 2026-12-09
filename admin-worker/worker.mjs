@@ -36,7 +36,7 @@ function analyticsErrorCategory(errors) {
   if (messages.some(message => /limit|max(?:imum)? duration|too many|time range/i.test(message))) return 'limit';
   return 'other';
 }
-export async function aggregateAnalytics(env,period='today',fetchImpl=fetch,now=Date.now()) {
+export async function aggregateAnalytics(env,period='today',fetchImpl=(input, init)=>fetch(input, init),now=Date.now()) {
   if (!['today','day','week'].includes(period)) return json({error:'统计区间无效'},400);
   if (!env.CF_ANALYTICS_READ_TOKEN || !/^[a-f0-9]{32}$/i.test(env.CF_ANALYTICS_ZONE_ID||'')) {
     return json({status:'not_configured',period,source:'Cloudflare HTTP Analytics',message:'汇总统计尚未配置独立只读连接',averageDwellMs:null});
@@ -46,8 +46,13 @@ export async function aggregateAnalytics(env,period='today',fetchImpl=fetch,now=
   let failure = 'transport';
   let upstreamStatus;
   try {
+    const token = env.CF_ANALYTICS_READ_TOKEN.trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(token)) {
+      failure = 'credential_format';
+      throw Error('invalid credential format');
+    }
     const upstream=await fetchImpl('https://api.cloudflare.com/client/v4/graphql',{
-      method:'POST',redirect:'error',headers:{Authorization:'Bearer '+env.CF_ANALYTICS_READ_TOKEN,'Content-Type':'application/json'},
+      method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       body:JSON.stringify({query:AGGREGATE_QUERY,variables:{zone:env.CF_ANALYTICS_ZONE_ID,start:new Date(start).toISOString(),end:new Date(now).toISOString()}}),
       signal:AbortSignal.timeout(10000)
     });
@@ -76,7 +81,15 @@ export async function aggregateAnalytics(env,period='today',fetchImpl=fetch,now=
     }
     const trend=[...bins].sort(([a],[b])=>a.localeCompare(b)).map(([label,v])=>v.requests<10||v.visits<10?{label,requests:null,visits:null}:{label,...v});
     return json({status:'ok',period,source:'Cloudflare HTTP Analytics',updatedAt:new Date(now).toISOString(),sampled:true,totals,trend,averageDwellMs:null});
-  }catch{
+  }catch(error){
+    if (failure === 'transport') {
+      const message = String(error?.message || '');
+      if (/illegal invocation|incorrect this/i.test(message)) failure = 'fetch_invocation';
+      else if (error?.name === 'AbortError' || error?.name === 'TimeoutError') failure = 'fetch_timeout';
+      else if (/redirect/i.test(message)) failure = 'fetch_redirect';
+      else if (/AbortSignal|not a function/i.test(message)) failure = 'fetch_runtime';
+      else if (/header|ByteString/i.test(message)) failure = 'fetch_header';
+    }
     console.warn('Cloudflare Analytics query failed', {period, failure, upstreamStatus});
     return json({status:'unavailable',period,source:'Cloudflare HTTP Analytics',message:'汇总统计连接失败，请检查只读授权与数据集配置',averageDwellMs:null},502);}
 }
