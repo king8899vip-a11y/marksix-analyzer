@@ -52,7 +52,8 @@ function visit(root){
 }
 function updateButtons(){
  document.querySelectorAll('[data-language-toggle]').forEach(btn=>{
-  btn.textContent=language==='zh-Hant'?'简体':'繁體';
+  const label=language==='zh-Hant'?'简体':'繁體';
+  if(btn.textContent!==label)btn.textContent=label;
   btn.setAttribute('aria-label',language==='zh-Hant'?'切换为简体中文':'切換為繁體中文');
   btn.setAttribute('title',language==='zh-Hant'?'切换为简体中文':'切換為繁體中文');
  });
