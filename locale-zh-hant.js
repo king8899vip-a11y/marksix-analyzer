@@ -51,12 +51,15 @@ function visit(root){
  }
 }
 function updateButtons(){
- document.querySelectorAll('[data-language-toggle]').forEach(btn=>{
-  const label=language==='zh-Hant'?'简体':'繁體';
-  if(btn.textContent!==label)btn.textContent=label;
-  btn.setAttribute('aria-label',language==='zh-Hant'?'切换为简体中文':'切換為繁體中文');
-  btn.setAttribute('title',language==='zh-Hant'?'切换为简体中文':'切換為繁體中文');
- });
+ // A single stable toggle label, never one button per language.
+ const buttons=[...document.querySelectorAll('.topbar [data-language-toggle]')];
+ for(const extra of buttons.slice(1))extra.remove();
+ const btn=buttons[0];
+ if(!btn)return;
+ if(btn.textContent!=='繁/简')btn.textContent='繁/简';
+ btn.setAttribute('aria-label',language==='zh-Hant'?'当前繁体中文，点击切换为简体中文':'当前简体中文，点击切换为繁体中文');
+ btn.setAttribute('title',language==='zh-Hant'?'切换到简体中文':'切換到繁體中文');
+ btn.setAttribute('aria-pressed',String(language==='zh-Hans'));
 }
 function setLanguage(next){
  if(next!==language){
@@ -69,7 +72,8 @@ function setLanguage(next){
 }
 function installButton(){
  const header=document.querySelector('.topbar');
- if(!header||header.querySelector('[data-language-toggle]'))return;
+ if(!header)return;
+ if(header.querySelector('[data-language-toggle]')){updateButtons();return;}
  const button=document.createElement('button');
  button.type='button';
  button.className='icon-btn language-toggle';
