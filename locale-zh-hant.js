@@ -51,6 +51,11 @@ function visit(root){
  }
 }
 function updateButtons(){
+ // Remove old, separately-labelled Simplified/Traditional buttons if left by legacy UI.
+ document.querySelectorAll('.topbar button').forEach(button=>{
+  if(button.hasAttribute('data-language-toggle')||button.id==='themeBtn')return;
+  if(/^(简体|簡體|繁体|繁體)$/.test((button.textContent||'').trim()))button.remove();
+ });
  // A single stable toggle label, never one button per language.
  const buttons=[...document.querySelectorAll('.topbar [data-language-toggle]')];
  for(const extra of buttons.slice(1))extra.remove();
