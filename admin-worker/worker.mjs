@@ -29,6 +29,13 @@ const AGGREGATE_QUERY = `query YjyqWebsiteTotals($zone: string, $start: Time, $e
     }) { count sum { visits } dimensions { datetimeHour } }
   } }
 }`;
+function analyticsErrorCategory(errors) {
+  const messages = errors.map(error => typeof error?.message === 'string' ? error.message : '');
+  if (messages.some(message => /forbidden|unauthori[sz]ed|permission|does not have access|not authorized|authentication/i.test(message))) return 'access';
+  if (messages.some(message => /cannot query field|unknown (argument|field|type)|not defined|expected type|syntax error/i.test(message))) return 'query';
+  if (messages.some(message => /limit|max(?:imum)? duration|too many|time range/i.test(message))) return 'limit';
+  return 'other';
+}
 export async function aggregateAnalytics(env,period='today',fetchImpl=fetch,now=Date.now()) {
   if (!['today','day','week'].includes(period)) return json({error:'统计区间无效'},400);
   if (!env.CF_ANALYTICS_READ_TOKEN || !/^[a-f0-9]{32}$/i.test(env.CF_ANALYTICS_ZONE_ID||'')) {
@@ -36,15 +43,26 @@ export async function aggregateAnalytics(env,period='today',fetchImpl=fetch,now=
   }
   const d=86400000,offset=8*3600000;
   const start=period==='today'?Math.floor((now+offset)/d)*d-offset:now-(period==='week'?7:1)*d;
+  let failure = 'transport';
+  let upstreamStatus;
   try {
     const upstream=await fetchImpl('https://api.cloudflare.com/client/v4/graphql',{
       method:'POST',redirect:'error',headers:{Authorization:'Bearer '+env.CF_ANALYTICS_READ_TOKEN,'Content-Type':'application/json'},
       body:JSON.stringify({query:AGGREGATE_QUERY,variables:{zone:env.CF_ANALYTICS_ZONE_ID,start:new Date(start).toISOString(),end:new Date(now).toISOString()}}),
       signal:AbortSignal.timeout(10000)
     });
+    upstreamStatus = upstream.status;
+    failure = 'http';
     if(!upstream.ok)throw Error('upstream');
+    failure = 'invalid_json';
     const payload=await upstream.json(), zones=payload?.data?.viewer?.zones;
-    if(payload?.errors?.length || !Array.isArray(zones) || zones.length!==1)throw Error('provider');
+    if (Array.isArray(payload?.errors) && payload.errors.length) {
+      failure = 'graphql_' + analyticsErrorCategory(payload.errors);
+      throw Error('provider');
+    }
+    failure = 'zone';
+    if(!Array.isArray(zones) || zones.length!==1)throw Error('provider');
+    failure = 'response_shape';
     const z=zones[0];if(!Array.isArray(z.totals)||z.totals.length>1||!Array.isArray(z.trend)||z.trend.length>200)throw Error('shape');
     const count=x=>{if(typeof x!=='number'||!Number.isFinite(x)||x<0||x>Number.MAX_SAFE_INTEGER)throw Error('metric');return Math.round(x)};
     const stats=x=>({requests:count(x.count),visits:count(x.sum?.visits)});
@@ -58,7 +76,9 @@ export async function aggregateAnalytics(env,period='today',fetchImpl=fetch,now=
     }
     const trend=[...bins].sort(([a],[b])=>a.localeCompare(b)).map(([label,v])=>v.requests<10||v.visits<10?{label,requests:null,visits:null}:{label,...v});
     return json({status:'ok',period,source:'Cloudflare HTTP Analytics',updatedAt:new Date(now).toISOString(),sampled:true,totals,trend,averageDwellMs:null});
-  }catch{return json({status:'unavailable',period,source:'Cloudflare HTTP Analytics',message:'汇总统计连接失败，请检查只读授权与数据集配置',averageDwellMs:null},502);}
+  }catch{
+    console.warn('Cloudflare Analytics query failed', {period, failure, upstreamStatus});
+    return json({status:'unavailable',period,source:'Cloudflare HTTP Analytics',message:'汇总统计连接失败，请检查只读授权与数据集配置',averageDwellMs:null},502);}
 }
 
 const css=`:root{color-scheme:light;--ink:#24354c;--muted:#718098;--blue:#315ee7;--line:#e2e8f1;--bg:#f4f6fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:9px 13px;font-weight:600}button:hover{border-color:var(--blue)}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--blue);color:white;border-color:var(--blue)}a{color:var(--blue)}.login{max-width:420px;margin:12vh auto;padding:32px}.panel,.metric,.login{background:white;border:1px solid var(--line);border-radius:13px;padding:20px}.login h1{margin:4px 0 7px;font-size:26px}.muted,small{color:var(--muted)}label{display:block;margin-top:16px;font-weight:600}input,textarea,select{width:100%;padding:10px;border:1px solid #cfdae8;border-radius:8px;margin-top:6px;background:white;color:var(--ink)}label input[type=checkbox]{width:auto}.login button{width:100%;margin-top:20px}#error{color:#b42318;min-height:22px}.shell{display:flex;min-height:100vh}aside{width:220px;background:#14243b;color:white;flex:none;padding:20px;position:sticky;top:0;height:100vh}aside h2{margin:0 0 25px;font-size:22px}aside h2 small{display:block;font-size:13px;color:#bdc9dc}aside nav{display:grid;gap:7px}aside button{background:transparent;border:0;color:#c7d3e6;text-align:left;padding:12px;font-size:15px}aside button.active{background:#315ee7;color:white}aside a{display:block;margin-top:28px;color:#c7d3e6}main{flex:1;min-width:0;padding:28px;max-width:1450px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}h1{margin:0;font-size:26px}h2{font-size:18px;margin:0 0 15px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}.toolbar button.active{background:#315ee7;color:white}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.metric strong{font-size:28px;display:block;margin:7px 0;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{margin-bottom:14px;min-width:0}.bar{margin:10px 0}.track{height:7px;background:#e9eef7;border-radius:10px;margin-top:6px}.track i{display:block;height:7px;background:#5279ec;border-radius:10px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);background:#f8fafd}td.wrap{white-space:normal;min-width:120px}.badge{border-radius:20px;background:#e7f0fe;padding:4px 8px;color:#315ee7}.row-actions{display:flex;gap:6px}.row-actions button{padding:7px}.note{background:#edf4ff;padding:12px;border-radius:8px;line-height:1.6}.notice{color:#b42318}.search{width:260px;margin:0}.bars{max-height:390px;overflow:auto}.chart{display:flex;align-items:end;gap:3px;height:145px;padding:8px 0;border-bottom:1px solid var(--line)}.chart div{flex:1;min-width:2px;background:#5279ec;border-radius:3px 3px 0 0}.sub{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:12px}dialog{border:1px solid var(--line);border-radius:14px;width:min(640px,94vw);max-height:90vh;overflow:auto;padding:24px;color:var(--ink)}dialog::backdrop{background:#14243b80}textarea{resize:vertical}footer{font-size:12px;color:var(--muted);padding-top:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.content-text{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}aside{width:190px;padding:15px}main{padding:18px}}@media(max-width:600px){.shell{display:block}aside{width:auto;height:auto;position:static;padding:14px}aside h2{margin:0 0 10px}aside h2 small{display:inline;margin-left:8px}aside nav{display:flex;gap:4px;overflow:auto}aside button{white-space:nowrap;padding:9px 12px}aside a{display:none}main{padding:14px}.metric{padding:12px}.metric strong{font-size:23px}.login{margin:10vh 14px}.search{max-width:100%}}`;
