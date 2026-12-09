@@ -142,3 +142,8 @@ html[lang="zh-Hant"] body{font-family:-apple-system,BlinkMacSystemFont,"PingFang
 .v2-intro p:last-child{margin-bottom:0;font-size:12px}
 .v2-intro a{color:var(--blue);text-underline-offset:3px}
 @media(max-width:380px){.draw-result-heading h1{font-size:16px}.draw-result-heading button{font-size:12px;padding:7px 8px}}
+
+/* Traditional/Simplified language control beside the existing theme switch. */
+.topbar .language-toggle{font-size:12px;font-weight:750;letter-spacing:0;min-width:49px;width:auto;padding:0 8px;white-space:nowrap;border-radius:12px}
+.topbar .language-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:375px){.topbar .language-toggle{min-width:43px;padding:0 5px;font-size:11px}}
