@@ -1,5 +1,6 @@
 import {generateComparison} from './generate-comparison.mjs';
 import {generatePortal} from './generate-portal.mjs';
+import {toTraditional} from './traditionalize.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 const root=new URL('../',import.meta.url);
 let domain='';try{domain=(await readFile(new URL('CNAME',root),'utf8')).trim()}catch(e){if(e.code!=='ENOENT')throw e}
@@ -32,6 +33,7 @@ async function put(path,html){
  const description=html.match(/<meta name="description" content="([^"]*)"/)?.[1]||'';
  html=html.replaceAll('/marksix-analyzer/',relative);
  html=html.replace("</head>",'<link rel="canonical" href="'+canonicalBase+'/'+path.replace('index.html','')+'">'+seoMetadata(path,title,description)+'</head>');
+ html=toTraditional(html.replace('</body>','<script type="module" src="'+relative+'locale-zh-hant.js?v=2.0.0"></script></body>'));
  const u=new URL(path,root);await mkdir(new URL('./',u),{recursive:true});await writeFile(u,html);
 }
 
@@ -57,6 +59,7 @@ const sitemapEntry=path=>{
 };
 await writeFile(new URL('sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urlsUnique.map(sitemapEntry).join('\n')+'\n</urlset>\n');
 await writeFile(new URL('robots.txt',root),`User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
-const homeURL=new URL('index.html',root);let home=await readFile(homeURL,'utf8');home=home.replaceAll('href="/marksix-analyzer/','href="./').replace(/<link rel="canonical" href="[^"]*"\s*\/>/,'<link rel="canonical" href="'+canonicalBase+'/" />');await writeFile(homeURL,home);
+const homeURL=new URL('index.html',root);let home=await readFile(homeURL,'utf8');home=home.replaceAll('href="/marksix-analyzer/','href="./').replace(/<link rel="canonical" href="[^"]*"\s*\/>/,'<link rel="canonical" href="'+canonicalBase+'/" />');home=toTraditional(home.replace('<html lang="zh-Hans">','<html lang="zh-Hant">'));
+ await writeFile(homeURL,home);
 const recoveryRoot=domain?'/':'/marksix-analyzer/';await writeFile(new URL('404.html',root),'<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>页面未找到｜六合彩数据中心</title><link rel="stylesheet" href="'+recoveryRoot+'styles.css?v=3.1.1"></head><body><main class="app-shell"><section class="card explanation"><h1>页面未找到</h1><p>这个地址可能已变更，请从数据中心重新选择。</p><p><a href="'+recoveryRoot+'">返回数据中心</a> · <a href="'+recoveryRoot+'draw/">开奖记录</a></p></section></main></body></html>');
-console.log(`Generated V3 SEO pages: ${urls.length}`);
+console.log(`Generated V2.0 SEO pages: ${urls.length}`);
