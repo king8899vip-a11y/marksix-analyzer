@@ -26,8 +26,17 @@ for(const html of [draw,number,zodiac,method]){
   assert(html.includes('name="description"'),'Missing SEO description');
 }
 assert(draw.includes(latest.issue),'Latest draw page not refreshed');
-assert(draw.includes('开奖资料说明'),'Latest draw explanations missing');
-assert(number.includes('号统计说明'),'Number interpretation missing');
-assert(zodiac.includes('最近20期命中与计算方法'),'Zodiac explanations missing');
-assert(method.includes('数据来自哪里？'),'Methodology page missing content');
+assert(draw.includes('開獎資料說明'),'Latest draw explanations missing');
+assert(draw.includes('當期號碼歷史對照'),'Draw history comparison missing');
+assert(number.includes('號統計說明'),'Number interpretation missing');
+assert(number.includes('近10／20／50期'),'Number windows missing');
+assert(zodiac.includes('最近20期命中與計算方法'),'Zodiac explanations missing');
+assert(zodiac.includes('近10／20／50期'),'Zodiac windows missing');
+assert(method.includes('數據')&&method.includes('來源'),'Methodology page missing content');
+assert(homepage.includes('香港六合彩最新開獎結果'),'Homepage latest-draw H1 missing');
+assert(homepage.includes('lang="zh-Hant"'),'Homepage Traditional Chinese locale missing');
+for(const html of [draw,number,zodiac,method]){
+ assert(html.includes('lang="zh-Hant"'),'Traditional Chinese page language missing');
+ assert(html.includes('locale-zh-hant.js'),'Runtime locale localization missing');
+}
 console.log('SEO publishing checks PASS, entries='+urls.length+', latest='+latest.issue);
