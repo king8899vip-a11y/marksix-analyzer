@@ -1,4 +1,4 @@
-/* Readable default typography: no font-size switch. */
+/* Responsive readable typography: 3 user-selectable text sizes. */
 body{--font-step:2px;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body :is(.subtitle,.muted,.fineprint,.page-title p,.action-card small,.traffic-link small,.catalog-item small,.portal-note,.history-item-heading,.history-controls,.special-meta,.special-eyebrow,.rank-main small,.rank-value small,.draw-video-note,.forecast-meta,.recent-draw-meta,.recent-draws-panel>summary small,.compact-fold>summary small,.portal-categories small,.explanation p,.metric span,.badge,.chip,.nav-item small,.draw-zodiac){font-size:calc(14px + var(--font-step))!important;line-height:1.55}
 body :is(.section-head h2,.page-title h2,.draw-result-heading h2,.focus-copy h3,.explanation h3,.forecast-card h3,.special-locked h3){font-size:calc(20px + var(--font-step))!important;line-height:1.35}
@@ -13,3 +13,28 @@ body .rank-row{grid-template-columns:32px minmax(0,1fr) minmax(72px,auto)}
 body .rank-value{max-width:120px}
 body .recent-draw-balls .recent-draw-ball{width:clamp(29px,8vw,38px);height:clamp(29px,8vw,38px)}
 @media(max-width:380px){.topbar{gap:5px}.brand{font-size:17px}}
+
+/* Scale content without enlarging fixed-size lottery balls beyond viewport. */
+body{--font-step:2px;overflow-x:hidden}
+body .app-shell,body main,body .page,body .card{min-width:0}
+body :is(.portal-search,.section-head,.draw-result-heading,.page-title){min-width:0}
+body :is(.card,.explanation,.portal-note,.v2-intro){overflow-wrap:anywhere}
+body :is(.draw-result-heading h1,.section-head h2,.page-title h2){line-height:1.35}
+body :is(.archive-row,.history-item,.rank-row,.recent-draw-item){min-width:0}
+body :is(.explanation,.comparison-table,.stat-table,.table-wrap){max-width:100%;overflow-x:auto}
+@media(max-width:390px){
+ body .app-shell{width:100%;max-width:100%}
+ body main{padding-inline:clamp(8px,3vw,14px)}
+ body .topbar{padding:9px clamp(8px,2.6vw,14px);gap:6px}
+ body .topbar>div:first-child{min-width:0;flex:1 1 auto}
+ body .topbar .brand{font-size:clamp(13px,4vw,18px);line-height:1.3;overflow-wrap:anywhere}
+ body .topbar .subtitle{font-size:clamp(10px,2.8vw,13px)!important}
+ body .topbar .icon-btn{flex:0 0 auto;height:36px;min-width:34px;box-shadow:none}
+ body .topbar .language-toggle{min-width:45px}
+ .draw-result-heading{flex-wrap:wrap}
+ .draw-result-heading h1{flex:1 1 150px}
+ .draw-result-heading button{flex:0 1 auto;white-space:normal!important}
+ .recent-draw-balls{gap:2px;grid-template-columns:repeat(7,minmax(0,1fr))}
+ .recent-draw-balls .recent-draw-ball{width:100%;max-width:38px;min-width:0}
+ .recent-draw-cell{min-width:0}
+}
