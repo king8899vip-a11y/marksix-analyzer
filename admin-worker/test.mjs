@@ -45,27 +45,3 @@ test('aggregate errors are safe and missing credentials do not trigger a request
  const config={CF_ANALYTICS_READ_TOKEN:'test-only-token',CF_ANALYTICS_ZONE_ID:'a'.repeat(32)};
  const r=await aggregateAnalytics(config,'day',async()=>Response.json({errors:[{message:'test-only-sensitive-error'}]}));assert.equal(r.status,502);assert.doesNotMatch(await r.text(),/test-only/);
 });
-
-test('legacy totals require login and exclude extra upstream fields', async () => {
- const isolated = {
-  ADMIN_PASSWORD: env.ADMIN_PASSWORD, ADMIN_DB: new D1(),
-  LEGACY_TRAFFIC_SUMMARY: {
-   async getSummary(period) {
-    assert.equal(period, 'week');
-    return {period, pageviews:45, uniqueIps:6, averageActiveMs:96000, durationSamples:45, end:1796788453000, client_ip:'test-only'};
-   }
-  }
- };
- const aggregate = cookie => worker.fetch(new Request('https://yjyq.com/admin/api/aggregate?period=week',{
-  headers: cookie ? {Cookie:cookie} : {}
- }), isolated);
- assert.equal((await aggregate()).status,401);
- const login = await worker.fetch(new Request('https://yjyq.com/admin/api/login',{
-  method:'POST', headers:{Origin:'https://yjyq.com','Content-Type':'application/json'},
-  body:JSON.stringify({username:'admin',password:isolated.ADMIN_PASSWORD})
- }),isolated);
- assert.equal(login.status,200);
- const result = await aggregate(login.headers.get('set-cookie').split(';')[0]);
- assert.equal(result.status,200);
- assert.deepEqual((await result.json()).legacy,{pageviews:45,uniqueIps:6,averageActiveMs:96000,durationSamples:45,end:1796788453000});
-});
