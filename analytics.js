@@ -29,3 +29,30 @@
   },10000);
  }).catch(()=>{});
 })();
+
+(() => {
+  if (location.hostname !== 'yjyq.com' || /^\/(?:admin|search)(?:\/|$)/.test(location.pathname) ||
+      navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.__yjyqTrafficStarted) return;
+  window.__yjyqTrafficStarted = true;
+  const id = crypto.randomUUID();
+  const send = kind => fetch('/admin/api/traffic-event', {
+    method: 'POST', body: JSON.stringify({id, kind}), credentials: 'omit', keepalive: true,
+    headers: {'Content-Type': 'application/json'}
+  });
+  let timer;
+  function setHeartbeat() {
+    clearInterval(timer);
+    if (document.visibilityState === 'visible') {
+      timer = setInterval(() => {
+        if (document.visibilityState === 'visible') send('heartbeat').catch(() => {});
+      }, 10000);
+    }
+  }
+  send('view').then(response => {
+    if (!response.ok) return;
+    setHeartbeat();
+    document.addEventListener('visibilitychange', setHeartbeat);
+    window.addEventListener('pagehide', () => clearInterval(timer));
+    window.addEventListener('pageshow', setHeartbeat);
+  }).catch(() => {});
+})();
