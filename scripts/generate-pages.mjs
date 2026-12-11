@@ -65,12 +65,19 @@ function enrichSeo(path){
   return '<section class="card explanation"><h2>生肖近10／20／50期命中统计</h2><p>当期7个号码里只要有任何1个属于该生肖，就计为命中1期；同期开奖重复出现不重复计数。特别号计数单独列示。</p><div style="overflow-x:auto"><table><thead><tr><th>范围</th><th>命中期数</th><th>特别号期数</th></tr></thead><tbody>'+wins+'</tbody></table></div><p>当前2026年生肖号码为：'+nums.map(n=>'<a href="/marksix-analyzer/number/'+pad(n)+'/">'+pad(n)+'</a>').join('、')+'。</p></section>';
  }
  if(path==='special/index.html'){
+  const sample=fifth.slice(-50);
+  const counts=Array.from({length:49},(_,i)=>{
+   const number=i+1;
+   return {number,total:fifth.filter(d=>d.special===number).length,recent:sample.filter(d=>d.special===number).length,draw:[...fifth].reverse().find(d=>d.special===number)};
+  });
   const wins=[20,50,fifth.length].map(size=>{
    const rows=fifth.slice(-size);
    return '<tr><th>最近'+rows.length+'期</th><td>'+rows.length+'</td><td>'+new Set(rows.map(d=>d.special)).size+'</td></tr>';
   }).join('');
-  return '<section class="card explanation"><h2>特别号统计范围与常见问题</h2><div style="overflow-x:auto"><table><thead><tr><th>范围</th><th>开奖期数</th><th>出现过的不同特别号</th></tr></thead><tbody>'+wins+'</tbody></table></div><h3>特别号长期没开，下一期更容易出现吗？</h3><p>不能这样推断。公平抽取时，任意指定号码成为特别号的理论概率均为1/49，历史遗漏不会提高其下次出现概率。</p><p>本站将历史统计与开奖前锁定的观察池预测严格区分，避免事后补算预测成绩。</p></section>';
+  const body=counts.map(c=>'<tr><th scope="row"><a href="/marksix-analyzer/number/'+pad(c.number)+'/">'+pad(c.number)+'</a></th><td>'+c.total+'</td><td>'+c.recent+'</td><td>'+(c.draw?hLink(c.draw)+'（'+c.draw.date+'）':'樣本內未出現')+'</td></tr>').join('');
+  return '<section class="card explanation"><h2>香港六合彩特別號歷史統計｜研究範圍與計算方式</h2><p>本站將每期唯一的特別號與6個正選號碼分開計算。數據涵蓋第五代攪珠機已核實的'+fifth.length+'期，最近一期為'+(fifth.at(-1)?.issue||'—')+'（'+(fifth.at(-1)?.date||'—')+'）。以下數字是已發生結果，不代表下一期推薦號碼。</p><div style="overflow-x:auto"><table><caption>各樣本期數中出現過多少個不同特別號</caption><thead><tr><th>統計範圍</th><th>期數</th><th>不重複的特別號</th></tr></thead><tbody>'+wins+'</tbody></table></div><h2>01–49特別號次數對照</h2><p>每行都可進入該號碼的獨立歷史頁，核查正選與特別號的差異。最近50期與全樣本不是相同期間，請注意樣本大小。</p><div style="overflow-x:auto"><table><caption>截至'+(fifth.at(-1)?.date||'最新一期')+'的特別號累計次數與最近50期</caption><thead><tr><th scope="col">號碼</th><th scope="col">全樣本</th><th scope="col">近'+sample.length+'期</th><th scope="col">最近特別號期數</th></tr></thead><tbody>'+body+'</tbody></table></div><h3>特別號很久沒有出現，下一期更容易中嗎？</h3><p>不能這樣推斷。在公平抽取條件下，任一指定號碼成為特別號的理論機率為1/49，歷史遺漏與上期結果不會提高下期出現的機率。長期觀察到的差異也可能只是隨機波動。</p><h3>特別號和正選號碼統計有什麼差別？</h3><p>每期正選有6個號碼，特別號只有1個，因此應分開計算並使用各自合理的理論機率。本站的觀察池屬歷史研究及事前排名記錄，只有開獎前已保存的預測才應納入事後驗證，不能用回填結果宣稱準確。</p><p>相關資料：<a href="/marksix-analyzer/draw/">香港六合彩歷史開獎紀錄</a> · <a href="/marksix-analyzer/number/">49個號碼統計</a> · <a href="/marksix-analyzer/machine/compare/">第五代攪珠機前後對比</a> · <a href="/marksix-analyzer/methodology/">統計方法與官方來源</a>。</p></section>';
  }
+
  return '';
 }
 async function put(path,html){
