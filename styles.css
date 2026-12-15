@@ -224,3 +224,30 @@ body.dark .forecast-review-dashboard{
 /* Original pre-dashboard ranking is only a legacy backup; avoid showing it
    instead of the approved screenshot-style review when scripts cannot load. */
 #special>.section-head,#special>#specialPool,#special>#specialRanking{display:none!important}
+
+
+/* Locked NEXT-draw special-number observation pool, above approved historical cards. */
+.special-next-forecast{
+ --sn-card:var(--card,#fff);--sn-surface:var(--bg,#f4f7fb);
+ --sn-line:var(--line,#dbe3f0);--sn-text:var(--text,#162033);
+ --sn-muted:var(--muted,#718096);
+ border:1px solid var(--sn-line);border-radius:16px;background:var(--sn-card);
+ padding:18px 16px;margin:14px 0;color:var(--sn-text);min-width:0
+}
+body.dark .special-next-forecast{
+ --sn-card:#242424;--sn-surface:#0b0b0b;--sn-line:#303030;
+ --sn-text:#f7f7f7;--sn-muted:#aaa
+}
+.special-next-header{margin-bottom:12px}
+.special-next-eyebrow{display:block;color:var(--sn-muted);font-size:13px;font-weight:650;margin-bottom:5px}
+.special-next-header h2{font-size:22px;line-height:1.4;color:var(--sn-text);margin:0}
+.special-next-header>p{font-size:12px;color:var(--sn-muted);margin:3px 0 0}
+.special-next-balls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0 15px}
+.special-next-ball{min-width:0;border:1px solid var(--sn-line);border-radius:11px;
+ background:var(--sn-surface);display:grid;justify-items:center;gap:3px;padding:11px 2px;
+ color:var(--sn-text)}
+.special-next-ball b{font-size:clamp(18px,5vw,24px);font-variant-numeric:tabular-nums;line-height:1.2}
+.special-next-ball small{font-size:11px;color:var(--sn-muted);line-height:1.3}
+.special-next-note{font-size:12px;line-height:1.6;color:var(--sn-muted);margin:6px 0}
+.special-next-archive-link{display:inline-block;margin-top:8px;font-size:12px;color:var(--blue,#246bfd);text-decoration:underline}
+@media(max-width:380px){.special-next-forecast{padding:14px 10px}.special-next-balls{gap:5px}.special-next-ball{padding:9px 1px}}
