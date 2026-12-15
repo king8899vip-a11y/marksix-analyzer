@@ -147,6 +147,8 @@
    const reviewWasOpen=!!root.querySelector('.review-ten[open]');
    const statisticsWereOpen=!!root.querySelector('#fold-special-history[open]');
    root.innerHTML=html;
+   const staticFallback=document.getElementById('specialPredictionRecent10Fallback');
+   if(staticFallback)staticFallback.hidden=true;
    if(reviewWasOpen){const review=root.querySelector('.review-ten');if(review)review.open=true;}
    if(statisticsWereOpen){const statistics=root.querySelector('#fold-special-history');if(statistics)statistics.open=true;}
    const oldPool=document.querySelector('#specialPool'),oldRank=document.querySelector('#specialRanking');
@@ -188,7 +190,10 @@
    const merged=await fromHomepage(data,window.MarkSixLatestDraw);
    const reconciled=await loadArchivedNext(merged.data);
    render(reconciled,merged.live?false:overdue,merged.live,merged.unverified,historyDraws);
-  }catch(e){root.innerHTML='<div class="forecast-card forecast-error">特别号预测档案暂时无法加载：'+safe(e.message)+'。不展示旧版号码，请稍后刷新。</div>';
+  }catch(e){
+   const staticFallback=document.getElementById('specialPredictionRecent10Fallback');
+   if(staticFallback)staticFallback.hidden=false;
+   root.innerHTML='<div class="forecast-card forecast-error">特别号预测档案暂时无法加载：'+safe(e.message)+'。下方最近10期回顾仍可查看；下期预测待数据恢复。</div>';
    const p=document.getElementById('specialPool');if(p)p.style.display='none';
   }
  }
