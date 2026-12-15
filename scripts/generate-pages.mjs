@@ -147,9 +147,11 @@ await writeFile(new URL('sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8
 await writeFile(new URL('robots.txt',root),`User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
 const homeURL=new URL('index.html',root);let home=await readFile(homeURL,'utf8');home=home.replaceAll('href="/marksix-analyzer/','href="./').replace(/<link rel="canonical" href="[^"]*"\s*\/>/,'<link rel="canonical" href="'+canonicalBase+'/" />');const fallbackReview=await specialRecentTenHtml('specialPredictionRecent10Fallback');
 home=home.replace(/<!-- special-review-fallback:start -->[\s\S]*?<!-- special-review-fallback:end -->/g,'');
-const specialAnchor='<div id="specialRanking" class="rank-list card"></div></section>';
-if(!home.includes(specialAnchor))throw Error('Cannot locate homepage special section to publish fallback');
-home=home.replace(specialAnchor,'<div id="specialRanking" class="rank-list card"></div><!-- special-review-fallback:start -->'+fallbackReview.replaceAll('/marksix-analyzer/','./')+'<!-- special-review-fallback:end --></section>');
+// Place the review directly below the "特別號分析" title, not after the
+// lengthy legacy rankings. It must remain visible without loading JavaScript.
+const specialAnchor='<section id="special" class="page"><div class="page-title"><button class="back">‹</button><div><h2>特別號分析</h2><p>每期1個特別號，理論單號概率 1/49</p></div></div>';
+if(!home.includes(specialAnchor))throw Error('Cannot locate homepage special heading to publish review');
+home=home.replace(specialAnchor,specialAnchor+'<!-- special-review-fallback:start -->'+fallbackReview.replaceAll('/marksix-analyzer/','./')+'<!-- special-review-fallback:end -->');
 home=toTraditional(home.replace('<html lang="zh-Hant">','<html lang="zh-Hant">'));
  await writeFile(homeURL,home);
 const recoveryRoot=domain?'/':'/marksix-analyzer/';await writeFile(new URL('404.html',root),'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>页面未找到｜六合彩数据中心</title><link rel="stylesheet" href="'+recoveryRoot+'styles.css?v=3.1.1"></head><body><main class="app-shell"><section class="card explanation"><h1>页面未找到</h1><p>这个地址可能已变更，请从数据中心重新选择。</p><p><a href="'+recoveryRoot+'">返回数据中心</a> · <a href="'+recoveryRoot+'draw/">开奖记录</a></p></section></main></body></html>');
