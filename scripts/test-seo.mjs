@@ -45,6 +45,7 @@ assert(homepage.includes('id="specialPredictionRecent10Fallback"'),'Static ten-p
 assert(homepage.includes('最近10期預測回顧（點擊展開）'),'Static homepage ten-period review heading missing');
 assert(specialPage.includes('最近10期預測回顧（點擊展開）'),'Ten-period review missing from standalone special page');
 assert(specialPage.includes('查看當期開獎前10個預測號碼'),'Standalone special page lacks archived per-draw details');
+assert(specialPage.indexOf('最近10期預測回顧（點擊展開）')<specialPage.indexOf('01–49特別號累計次數'),'Review link should appear above long number table');
 assert(forecastScript.includes('staticFallback.hidden=historyDraws.length>0'),'Missing JSON outage fallback behaviour');
 const compactScript=await read('compact-ui.js');
 assert(!compactScript.includes('fold(stat,'),'Compact script must never move live special stats outside their dynamic root');
