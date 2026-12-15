@@ -18,6 +18,17 @@
  #specialPredictionDashboard .forecast-meta{font-size:13px;color:var(--muted,#718096);opacity:1;line-height:1.6}
  #specialPredictionDashboard .forecast-history{display:flex;gap:9px;flex-wrap:wrap}
  #specialPredictionDashboard .forecast-history span{border:1px solid rgba(125,125,125,.25);padding:5px 8px;border-radius:8px}
+ #specialPredictionDashboard .review-ten{border-top:1px solid var(--line,rgba(125,125,125,.23));margin-top:10px;padding-top:10px}
+ #specialPredictionDashboard .review-ten>summary{cursor:pointer;font-weight:700;color:var(--blue,#246bfd);padding:6px 0;list-style:revert}
+ #specialPredictionDashboard .review-ten .review-entry{padding:10px 0;border-top:1px solid var(--line,rgba(125,125,125,.18))}
+ #specialPredictionDashboard .review-ten .review-heading{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+ #specialPredictionDashboard .review-ten .review-heading b{font-variant-numeric:tabular-nums}
+ #specialPredictionDashboard .review-ten .review-heading time{font-size:12px;color:var(--muted,#718096)}
+ #specialPredictionDashboard .review-ten .review-hit{color:#b91c1c;font-weight:700}
+ #specialPredictionDashboard .review-ten .review-nums{font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+ #specialPredictionDashboard .review-ten .review-nums strong{color:#b91c1c}
+ #specialPredictionDashboard .review-ten a{color:var(--blue,#246bfd)}
+
  #specialPredictionDashboard .forecast-error{color:var(--text,#162033);border:1px solid #dc2626;border-radius:9px;padding:12px}
  #specialPredictionDashboard h2,#specialPredictionDashboard h3,#specialPredictionDashboard p{color:inherit}
  #specialPredictionDashboard .forecast-card .forecast-meta{color:var(--muted,#718096)}
@@ -86,7 +97,30 @@
    }
    return {data:output,live:true,unverified:!locked};
  }
- function render(data,overdue=false,live=false,unverified=false){
+
+ function recentTenReview(data,draws){
+  if(!Array.isArray(draws)||!draws.length)return '<p class="forecast-meta">暫無可核對的最近10期開獎資料。</p>';
+  const recent=draws.filter(x=>/^\\d{2}\\/\\d{3}$/.test(x.issue||'')&&Number.isInteger(x.special))
+    .sort((a,b)=>b.issue.localeCompare(a.issue)).slice(0,10);
+  const records=[data.previous,...(data.verifiedHistory||[])].filter(validForecast);
+  const archived=new Map(records.filter(x=>x.sourceThroughIssue<x.targetIssue).map(x=>[x.targetIssue,x]));
+  let count=0,hits=0;
+  const items=recent.map(draw=>{
+   const prediction=archived.get(draw.issue);
+   const dateValid=prediction&&Number.isFinite(Date.parse(prediction.generatedAt))&&Date.parse(prediction.generatedAt)<Date.parse(draw.date+'T13:30:00Z');
+   const valid=prediction&&dateValid&&prediction.actualSpecial===draw.special;
+   const head='<div class="review-heading"><b>第 '+safe(draw.issue)+' 期</b><time>'+safe(draw.date)+'</time><span>特別號 '+fmt(draw.special)+'</span>';
+   if(!valid)return '<div class="review-entry">'+head+'<span>無事前存檔</span></div><p class="forecast-meta">未納入命中率。</p></div>';
+   count++;
+   const position=prediction.top10.findIndex(x=>x.number===draw.special);
+   if(position>=0)hits++;
+   const list=prediction.top10.map(x=>x.number===draw.special?'<strong>'+fmt(x.number)+'</strong>':fmt(x.number)).join('、');
+   const ref='./data/predictions/special-'+safe(draw.issue.replace('/','-'))+'.json';
+   return '<div class="review-entry">'+head+'<span class="'+(position>=0?'review-hit':'')+'">'+(position>=0?'命中 Top'+(position+1):'未命中 Top10')+'</span></div><div class="review-nums">'+list+'</div><p class="forecast-meta">事前鎖定至第 '+safe(prediction.sourceThroughIssue)+' 期 · <a href="'+ref+'" target="_blank" rel="noopener noreferrer">原始預測檔案</a></p></div>';
+  }).join('');
+  return '<details class="review-ten"><summary>最近10期預測回顧（點擊展開）</summary><p class="forecast-meta">可核驗'+count+'期；Top10命中'+hits+'期'+(count?'（'+(hits/count*100).toFixed(1)+'%）':'')+'。紅色表示實際特別號在當期事前預測的排名，缺檔不計入。</p>'+items+'</details>';
+ }
+ function render(data,overdue=false,live=false,unverified=false,historyDraws=[]){
    const current=data.current, previous=data.previous, stats=data.recent20||{};
    let html='<div class="section-head"><h2>特别号观察池 · '+(overdue?'等待官方核实':'下一期预测')+'</h2></div>';
    if(live)html+='<p class="forecast-meta" role="status">已同步首页第 '+safe(data.latestResultIssue)+' 期最新开奖结果。'+(unverified?'该期缺少开奖前预测档案，无法验证命中。':'预测验证已按开奖前留档号码即时更新。')+'</p>';
@@ -104,7 +138,7 @@
    }else html+='<p class="forecast-meta">目前尚无可验证的旧期预测档案；不补造历史命中记录。</p>';
    html+='<div class="forecast-card"><h3>最近20期已存档预测验证</h3><div class="forecast-history">';
    for(const k of [1,3,6,10]){let r=stats[k];html+=`<span>Top${k}：${r?.total?`${r.hits}/${r.total} (${r.rate}%)`:'暂无完整记录'}</span>`;}
-   html+='</div><p class="forecast-meta">只统计开奖前真实存档的预测，样本少于20期时显示实际样本数。</p></div>';
+   html+='</div><p class="forecast-meta">只统计开奖前真实存档的预测，样本少于20期时显示实际样本数。</p>'+recentTenReview(data,historyDraws)+'</div>';
    root.innerHTML=html;
    const oldPool=document.querySelector('#specialPool'),oldRank=document.querySelector('#specialRanking');
    for(const el of [oldPool,oldRank]){if(el){el.style.display='none';if(el.previousElementSibling?.classList.contains('section-head'))el.previousElementSibling.style.display='none';}}
@@ -133,14 +167,18 @@
    if(!r.ok)throw Error('HTTP '+r.status);
    const data=await r.json();
    if(!data||!Array.isArray(data.current?.top10)&&!Array.isArray(data.verifiedHistory))throw Error('预测档案格式错误');
-   let overdue=false;
+   let overdue=false,historyDraws=[];
    try{
     const h=await fetch('./data/history.json?ts='+Date.now(),{cache:'no-store'});
-    if(h.ok)overdue=drawOverdue(await h.json(),data);
+    if(h.ok){
+      const history=await h.json();
+      overdue=drawOverdue(history,data);
+      historyDraws=Array.isArray(history.draws)?history.draws:[];
+    }
    }catch{}
    const merged=await fromHomepage(data,window.MarkSixLatestDraw);
    const reconciled=await loadArchivedNext(merged.data);
-   render(reconciled,merged.live?false:overdue,merged.live,merged.unverified);
+   render(reconciled,merged.live?false:overdue,merged.live,merged.unverified,historyDraws);
   }catch(e){root.innerHTML='<div class="forecast-card forecast-error">特别号预测档案暂时无法加载：'+safe(e.message)+'。不展示旧版号码，请稍后刷新。</div>';
    const p=document.getElementById('specialPool');if(p)p.style.display='none';
   }
