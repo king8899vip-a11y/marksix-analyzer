@@ -122,12 +122,16 @@
  }
  function render(data,overdue=false,live=false,unverified=false,historyDraws=[]){
    const current=data.current, previous=data.previous, stats=data.recent20||{};
-   let html='<div class="section-head"><h2>特别号观察池 · '+(overdue?'等待官方核实':'下一期预测')+'</h2></div>';
-   if(live)html+='<p class="forecast-meta" role="status">已同步首页第 '+safe(data.latestResultIssue)+' 期最新开奖结果。'+(unverified?'该期缺少开奖前预测档案，无法验证命中。':'预测验证已按开奖前留档号码即时更新。')+'</p>';
-   if(current){
+   let html='';
+   // The next-issue card is server-rendered above the historical cards; avoid
+   // rendering a second competing prediction below them on the main page.
+   const alreadyShowingNext=!!document.getElementById('specialNextForecastCard');
+   if(!alreadyShowingNext)html='<div class="section-head"><h2>特别号观察池 · '+(overdue?'等待官方核实':'下一期预测')+'</h2></div>';
+   if(live&&!alreadyShowingNext)html+='<p class="forecast-meta" role="status">已同步首页第 '+safe(data.latestResultIssue)+' 期最新开奖结果。'+(unverified?'该期缺少开奖前预测档案，无法验证命中。':'预测验证已按开奖前留档号码即时更新。')+'</p>';
+   if(!alreadyShowingNext&&current){
     if(overdue)html+='<div class="forecast-card" role="status"><b>本期已到开奖时段，官方结果仍未同步。</b><p>第 '+safe(current.targetIssue)+' 期为开奖前锁定的历史预测，不是下一期的新预测。待官方结果确认后，会显示验证并生成下期预测。</p></div>';
     html+=`<div class="forecast-card"><h3>第 ${safe(current.targetIssue)} 期 · ${overdue?'待核实的开奖前预测':'开奖前锁定预测'}</h3><p class="forecast-meta">依据截至 ${safe(current.sourceThroughIssue)} 期历史记录 · 预测锁定时间：${safe(current.generatedAt?.replace('T',' ').slice(0,19))} UTC · 重点观察前6码，完整保留Top10</p><div class="forecast-pool">${numbers(current.top10,null)}</div><p class="forecast-meta">此处为历史数据模型排序，不代表公平开奖的客观命中概率提高。</p></div>`;
-   }else{
+   }else if(!alreadyShowingNext){
     const expected=nextIssue(data.latestResultIssue);
     html+='<div class="forecast-card" role="status"><h3>第 '+safe(expected||'下一')+' 期预测待生成</h3><p>首页开奖结果已更新，但下一期的开奖前预测档案还没有同步完成。不会用上一期号码冒充新预测。</p><p class="forecast-meta">下方保留上一期已锁定的预测与开奖结果验证，数据生成后将自动刷新显示。</p></div>';
    }
