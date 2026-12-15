@@ -59,9 +59,9 @@ jobs:
       - name: Generate and verify V2 Traditional SEO pages
         run: |
           node scripts/test-comparison.mjs
+          node scripts/lock-special-prediction.mjs
           node scripts/generate-pages.mjs
           node scripts/test-seo.mjs
-          node scripts/lock-special-prediction.mjs
       - name: Save verified results
         run: |
           git config user.name 'github-actions[bot]'
@@ -80,9 +80,9 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             node scripts/update-results.mjs
+            node scripts/lock-special-prediction.mjs
             node scripts/generate-pages.mjs
             node scripts/test-seo.mjs
-            node scripts/lock-special-prediction.mjs
             git add data/predictions data/snapshot.json data/history.json data/machine-comparison.json draw number zodiac special machine archive search methodology index.html 404.html sitemap.xml robots.txt
             if git diff --cached --quiet; then
               exit 0
