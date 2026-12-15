@@ -40,9 +40,15 @@ assert(forecastScript.includes('原始預測檔案'),'Forecast archive verificat
 assert(forecastScript.includes('forecast-review-standalone'),'Ten-draw review must be a standalone visible entry');
 assert(forecastScript.includes('reviewWasOpen'),'Ten-draw review should remain expanded during data refresh');
 assert(forecastScript.includes('fold-special-history'),'Twenty-draw metrics need their own in-place disclosure');
+const specialPage=await read('special/index.html');
+assert(homepage.includes('id="specialPredictionRecent10Fallback"'),'Static ten-period review fallback missing from homepage');
+assert(homepage.includes('最近10期預測回顧（點擊展開）'),'Static homepage ten-period review heading missing');
+assert(specialPage.includes('最近10期預測回顧（點擊展開）'),'Ten-period review missing from standalone special page');
+assert(specialPage.includes('查看當期開獎前10個預測號碼'),'Standalone special page lacks archived per-draw details');
+assert(forecastScript.includes('staticFallback.hidden=historyDraws.length>0'),'Missing JSON outage fallback behaviour');
 const compactScript=await read('compact-ui.js');
 assert(!compactScript.includes('fold(stat,'),'Compact script must never move live special stats outside their dynamic root');
-assert(homepage.includes('special-prediction.js?v=1.0.7'),'Last-ten script cache-bust missing');
+assert(homepage.includes('special-prediction.js?v=1.0.8'),'Last-ten script cache-bust missing');
 assert(homepage.includes('compact-ui.js?v=1.0.8'),'Compact layout script cache-bust missing');
 assert(homepage.includes('香港六合彩最新開獎結果'),'Homepage latest-draw H1 missing');
 assert(homepage.includes('lang="zh-Hant"'),'Homepage Traditional Chinese locale missing');
