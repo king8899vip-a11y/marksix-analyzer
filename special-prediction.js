@@ -19,19 +19,6 @@
  #specialPredictionDashboard .forecast-history{display:flex;gap:9px;flex-wrap:wrap}
  #specialPredictionDashboard .forecast-history span{border:1px solid rgba(125,125,125,.25);padding:5px 8px;border-radius:8px}
  #specialPredictionDashboard .forecast-error{color:var(--text,#162033);border:1px solid #dc2626;border-radius:9px;padding:12px}
- #specialPredictionDashboard .forecast-verify-list{display:grid;gap:9px;margin-top:12px}
- #specialPredictionDashboard .forecast-verify-item{border:1px solid var(--line,#e6ebf2);border-radius:11px;padding:10px 12px;background:var(--bg,rgba(125,125,125,.05))}
- #specialPredictionDashboard .forecast-verify-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}
- #specialPredictionDashboard .forecast-verify-top a{color:var(--blue,#246bfd);font-weight:700}
- #specialPredictionDashboard .forecast-verify-top time{color:var(--muted,#718096);font-size:12px}
- #specialPredictionDashboard .forecast-verify-top .verify-status{margin-left:auto;font-weight:700}
- #specialPredictionDashboard .verify-status.is-hit{color:#b91c1c}
- #specialPredictionDashboard .verify-top10{font-variant-numeric:tabular-nums;line-height:2.2;font-size:14px;overflow-wrap:anywhere}
- #specialPredictionDashboard .verify-top10 strong{border-radius:5px;background:#b91c1c;color:#fff;padding:3px 5px}
- #specialPredictionDashboard .forecast-verify-item summary{cursor:pointer;color:var(--blue,#246bfd);font-size:13px;padding-top:6px}
- #specialPredictionDashboard .forecast-verify-item details p{margin:6px 0}
- @media(max-width:380px){#specialPredictionDashboard .forecast-verify-top{font-size:13px;gap:5px 8px}#specialPredictionDashboard .forecast-verify-top .verify-status{margin-left:0}}
-
  #specialPredictionDashboard h2,#specialPredictionDashboard h3,#specialPredictionDashboard p{color:inherit}
  #specialPredictionDashboard .forecast-card .forecast-meta{color:var(--muted,#718096)}
  body.dark #specialPredictionDashboard .forecast-number{background:#202b3d;color:#edf3ff;border-color:#36455e}
@@ -41,40 +28,6 @@
  const fmt=n=>String(n).padStart(2,'0');
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const numbers=(top,hit)=>top.map((x,i)=>`<div class="forecast-number ${x.number===hit?'hit':''}"><b>${fmt(x.number)}</b><small>Top ${i+1}</small></div>`).join('');
-
- function buildVerifiedDetails(data,allDraws){
-   if(!Array.isArray(allDraws)||!allDraws.length)return null;
-   const latest20=allDraws.filter(d=>/^\\d{2}\\/\\d{3}$/.test(d.issue||'')&&Number.isInteger(d.special))
-     .sort((a,b)=>b.issue.localeCompare(a.issue)).slice(0,20);
-   if(!latest20.length)return null;
-   const saved=[data.previous,...(data.verifiedHistory||[])].filter(validForecast);
-   const byIssue=new Map(saved.filter(x=>x.sourceThroughIssue&&x.sourceThroughIssue<x.targetIssue).map(x=>[x.targetIssue,x]));
-   let archived=0,hit10=0,missing=0;
-   const rows=latest20.map(draw=>{
-     const record=byIssue.get(draw.issue);
-     const valid=record&&record.actualSpecial===draw.special;
-     if(!valid){
-       missing++;
-       return '<div class="forecast-verify-item"><div class="forecast-verify-top"><a href="./draw/'+safe(draw.issue.replace('/','-'))+'/">第 '+safe(draw.issue)+' 期</a><time>'+safe(draw.date)+'</time><span>特別號 '+fmt(draw.special)+'</span><span class="verify-status">無事前存檔</span></div><p class="forecast-meta">無法核驗當期預測；不計入命中率。</p></div>';
-     }
-     archived++;
-     const hitIndex=record.top10.findIndex(x=>x.number===draw.special);
-     const rank=hitIndex<0?null:hitIndex+1;
-     if(rank!==null)hit10++;
-     const nums=record.top10.map(x=>x.number===draw.special?'<strong>'+fmt(x.number)+'</strong>':fmt(x.number)).join(' · ');
-     return '<div class="forecast-verify-item"><div class="forecast-verify-top"><a href="./draw/'+safe(draw.issue.replace('/','-'))+'/">第 '+safe(draw.issue)+' 期</a><time>'+safe(draw.date)+'</time><span>特別號 '+fmt(draw.special)+'</span><span class="verify-status'+(rank?' is-hit':'')+'">'+(rank?'命中 Top'+rank:'未命中 Top10')+'</span></div><details><summary>查看當期開獎前預測 Top10</summary><p class="verify-top10">'+nums+'</p><p class="forecast-meta">預測存檔時間 '+safe(record.generatedAt?.replace('T',' ').slice(0,19))+' UTC；依據至第 '+safe(record.sourceThroughIssue)+' 期。<a href="./data/predictions/special-'+safe(draw.issue.replace('/','-'))+'.json" target="_blank" rel="noopener noreferrer">查看當期原始預測檔案</a></p></details></div>';
-   }).join('');
-   const summary=archived? 'Top10 命中 '+hit10+'/'+archived+' 期（'+(hit10/archived*100).toFixed(1)+'%）' : '暫無可驗證預測';
-   const html='<div class="forecast-card"><h3>最近'+latest20.length+'期特別號預測命中明細</h3><p class="forecast-meta">已留檔並核驗：'+archived+' 期；無事前存檔：'+missing+' 期；'+summary+'。只計算有開獎前真實預測檔案的期數，缺檔不視為命中或失敗。</p><div class="forecast-verify-list">'+rows+'</div><p class="forecast-meta">紅色標記為實際特別號出現在當期預測Top10的排名。點擊每期可核對完整10碼和原始存檔。歷史命中不代表未來機率提高。</p></div>';
-   const stats=Object.fromEntries([1,3,6,10].map(k=>{
-     const hits=latest20.filter(draw=>{
-       const rec=byIssue.get(draw.issue);
-       return rec&&rec.actualSpecial===draw.special&&rec.top10.slice(0,k).some(x=>x.number===draw.special);
-     }).length;
-     return [k,{hits,total:archived,rate:archived?Number((hits/archived*100).toFixed(2)):null}];
-   }));
-   return {html,stats};
- }
  function drawOverdue(history,data){
    const next=history?.nextDraw;
    if(!next?.date||!data?.current||next.issue!==data.current.targetIssue)return false;
@@ -133,9 +86,8 @@
    }
    return {data:output,live:true,unverified:!locked};
  }
- function render(data,overdue=false,live=false,unverified=false,allDraws=[]){
-   const details=buildVerifiedDetails(data,allDraws);
-   const current=data.current, previous=data.previous, stats=details?.stats||data.recent20||{};
+ function render(data,overdue=false,live=false,unverified=false){
+   const current=data.current, previous=data.previous, stats=data.recent20||{};
    let html='<div class="section-head"><h2>特别号观察池 · '+(overdue?'等待官方核实':'下一期预测')+'</h2></div>';
    if(live)html+='<p class="forecast-meta" role="status">已同步首页第 '+safe(data.latestResultIssue)+' 期最新开奖结果。'+(unverified?'该期缺少开奖前预测档案，无法验证命中。':'预测验证已按开奖前留档号码即时更新。')+'</p>';
    if(current){
@@ -153,7 +105,6 @@
    html+='<div class="forecast-card"><h3>最近20期已存档预测验证</h3><div class="forecast-history">';
    for(const k of [1,3,6,10]){let r=stats[k];html+=`<span>Top${k}：${r?.total?`${r.hits}/${r.total} (${r.rate}%)`:'暂无完整记录'}</span>`;}
    html+='</div><p class="forecast-meta">只统计开奖前真实存档的预测，样本少于20期时显示实际样本数。</p></div>';
-   html+=details?.html||'<div class="forecast-card"><h3>最近20期預測命中明細</h3><p class="forecast-meta">完整歷史開獎資料暫不可用，無法安全逐期對照；請稍後重新載入。</p></div>';
    root.innerHTML=html;
    const oldPool=document.querySelector('#specialPool'),oldRank=document.querySelector('#specialRanking');
    for(const el of [oldPool,oldRank]){if(el){el.style.display='none';if(el.previousElementSibling?.classList.contains('section-head'))el.previousElementSibling.style.display='none';}}
@@ -182,16 +133,14 @@
    if(!r.ok)throw Error('HTTP '+r.status);
    const data=await r.json();
    if(!data||!Array.isArray(data.current?.top10)&&!Array.isArray(data.verifiedHistory))throw Error('预测档案格式错误');
-   let overdue=false,history=null;
+   let overdue=false;
    try{
     const h=await fetch('./data/history.json?ts='+Date.now(),{cache:'no-store'});
-    if(h.ok){history=await h.json();overdue=drawOverdue(history,data);}
+    if(h.ok)overdue=drawOverdue(await h.json(),data);
    }catch{}
-   const historyLatest=Array.isArray(history?.draws)?history.draws.filter(x=>/^\\d{2}\\/\\d{3}$/.test(x.issue||'')).sort((a,b)=>b.issue.localeCompare(a.issue))[0]:null;
-   const latestDraw=historyLatest&&(!window.MarkSixLatestDraw||historyLatest.issue>window.MarkSixLatestDraw.issue)?historyLatest:window.MarkSixLatestDraw;
-   const merged=await fromHomepage(data,latestDraw);
+   const merged=await fromHomepage(data,window.MarkSixLatestDraw);
    const reconciled=await loadArchivedNext(merged.data);
-   render(reconciled,merged.live?false:overdue,merged.live,merged.unverified,history?.draws||[]);
+   render(reconciled,merged.live?false:overdue,merged.live,merged.unverified);
   }catch(e){root.innerHTML='<div class="forecast-card forecast-error">特别号预测档案暂时无法加载：'+safe(e.message)+'。不展示旧版号码，请稍后刷新。</div>';
    const p=document.getElementById('specialPool');if(p)p.style.display='none';
   }
