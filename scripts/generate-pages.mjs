@@ -14,34 +14,63 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 
 async function specialRecentTenHtml(wrapperId=''){
- const recent=fifth.slice(-10).reverse();
- let count=0,hits=0;
- const items=[];
+ // Render the approved card-based screenshot style as HTML at build time:
+ // it remains usable even when the client prediction API is unavailable.
+ const latest20=fifth.slice(-20).reverse();
+ const recordByIssue=new Map();
  const pad=n=>String(n).padStart(2,'0');
- for(const draw of recent){
+ for(const draw of latest20){
   const slug=draw.issue.replace('/','-');
   let archive=null;
   try{archive=JSON.parse(await readFile(new URL('data/predictions/special-'+slug+'.json',root),'utf8'))}
   catch(e){if(e.code!=='ENOENT')throw e}
-  const good=archive&&archive.targetIssue===draw.issue&&archive.sourceThroughIssue<draw.issue
+  const valid=archive&&archive.targetIssue===draw.issue&&archive.sourceThroughIssue<draw.issue
    &&Array.isArray(archive.top10)&&archive.top10.length===10
    &&new Set(archive.top10.map(x=>x.number)).size===10
    &&archive.top10.every(x=>Number.isInteger(x.number)&&x.number>=1&&x.number<=49)
    &&Number.isFinite(Date.parse(archive.generatedAt))
    &&Date.parse(archive.generatedAt)<Date.parse(draw.date+'T13:30:00Z');
-  const heading='<b>第'+esc(draw.issue)+'期</b>　<time datetime="'+esc(draw.date)+'">'+esc(draw.date)+'</time>　特別號 '+pad(draw.special)+'　';
-  if(!good){
-   items.push('<div style="border-top:1px solid #d4dbe6;padding:10px 0">'+heading+'<span>無事前存檔</span></div>');
-   continue;
-  }
-  count++;
-  const rank=archive.top10.findIndex(x=>x.number===draw.special);
-  if(rank>=0)hits++;
-  const nums=archive.top10.map(x=>x.number===draw.special?'<strong style="color:#b91c1c">'+pad(x.number)+'</strong>':pad(x.number)).join('、');
-  const status=rank>=0?'<strong style="color:#b91c1c">命中 Top'+(rank+1)+'</strong>':'未命中 Top10';
-  items.push('<div style="border-top:1px solid #d4dbe6;padding:10px 0">'+heading+status+'<details><summary style="cursor:pointer;padding:8px 0">查看當期開獎前10個預測號碼</summary><p style="line-height:1.9">'+nums+'</p><small>預測存檔：'+esc(archive.generatedAt)+' UTC，依據至第'+esc(archive.sourceThroughIssue)+'期。<a href="/marksix-analyzer/data/predictions/special-'+slug+'.json">原始預測檔案</a></small></details></div>');
+  if(valid)recordByIssue.set(draw.issue,archive);
  }
- return '<section class="card explanation"'+(wrapperId?' id="'+esc(wrapperId)+'"':'')+'><details><summary style="font-weight:700;cursor:pointer;padding:8px 0">最近10期預測回顧（點擊展開）</summary><p>最近'+recent.length+'期，已核驗事前存檔'+count+'期；Top10命中'+hits+'期'+(count?'（'+(hits/count*100).toFixed(1)+'%）':'')+'。僅計入開獎前真實存檔的預測。</p>'+items.join('')+'<p>歷史預測僅用於核對，不保證未來開獎結果。</p></details></section>';
+ const verified=latest20.filter(x=>recordByIssue.has(x.issue));
+ const rankFor=(draw,archive)=>archive.top10.findIndex(x=>x.number===draw.special);
+ const counts=[1,3,6,10].map(k=>{
+  const hits=verified.filter(x=>rankFor(x,recordByIssue.get(x.issue))>=0&&rankFor(x,recordByIssue.get(x.issue))<k).length;
+  return '<div class="forecast-review-top-stat"><span>Top'+k+'</span><strong>'+hits+'/'+verified.length+'</strong></div>';
+ }).join('');
+ const last10=latest20.slice(0,10);
+ let tenValid=0,tenHits=0;
+ const items=last10.map(draw=>{
+  const archive=recordByIssue.get(draw.issue);
+  const heading='<span class="forecast-review-issue-info"><b>第 '+esc(draw.issue)+' 期</b><small>'+esc(draw.date)+' · 特別號 '+pad(draw.special)+'</small></span>';
+  if(!archive){
+   return '<div class="forecast-review-item forecast-review-missing"><div class="forecast-review-issue-head">'+heading+'<span class="forecast-review-result">無事前存檔</span></div><p class="forecast-review-note">本期沒有可核驗的開獎前預測，不計入命中率。</p></div>';
+  }
+  tenValid++;
+  const position=rankFor(draw,archive);
+  if(position>=0)tenHits++;
+  const status=position>=0?'命中 Top'+(position+1):'未命中';
+  const balls=archive.top10.map((x,i)=>
+   '<div class="forecast-review-ball'+(x.number===draw.special?' hit':'')+'"><b>'+pad(x.number)+'</b><small>#'+(i+1)+'</small></div>'
+  ).join('');
+  return '<details class="forecast-review-item"><summary class="forecast-review-issue-head">'
+   +heading+'<span class="forecast-review-result'+(position>=0?' hit':'')+'">'+status+'</span><span class="forecast-review-chevron" aria-hidden="true">⌄</span></summary>'
+   +'<div class="forecast-review-expanded"><p>當期開獎前預測 Top10（依原始排名）</p><div class="forecast-review-balls">'+balls+'</div>'
+   +'<p class="forecast-review-note">依據至第 '+esc(archive.sourceThroughIssue)+' 期 · 預測保存：'+esc(archive.generatedAt)+' UTC</p>'
+   +'<a href="/marksix-analyzer/data/predictions/special-'+draw.issue.replace('/','-')+'.json" rel="noopener noreferrer">查看原始預測檔案</a></div></details>';
+ }).join('');
+ const summary='<div class="forecast-review-top-summary"><h3>最近20期已存檔預測驗證</h3><div class="forecast-review-top-grid">'+counts+'</div>'
+  +'<p>僅統計開獎前已保存的預測，不補造歷史記錄。</p></div>';
+ const review='<details class="forecast-review-accordion" open><summary class="forecast-review-header">'
+  +'<span><strong>最近10期預測回顧</strong><small>點擊期號查看當期預測號碼</small></span><span class="forecast-review-arrow" aria-hidden="true">⌄</span></summary>'
+  +'<div class="forecast-review-body"><div class="forecast-review-metrics">'
+  +'<div><strong>'+tenValid+'</strong><span>已驗證</span></div>'
+  +'<div><strong>'+tenHits+'</strong><span>Top10命中</span></div>'
+  +'<div><strong>'+(tenValid?(tenHits/tenValid*100).toFixed(0):'—')+'%</strong><span>歷史命中率</span></div>'
+  +'</div><div class="forecast-review-items">'+items+'</div>'
+  +'<p class="forecast-review-note">只統計實際有事前存檔的期數；歷史預測不保證未來開獎結果。</p>'
+  +'</div></details>';
+ return '<section class="forecast-review-dashboard"'+(wrapperId?' id="'+esc(wrapperId)+'"':'')+' aria-label="特別號最近10期預測回顧">'+summary+review+'</section>';
 }
 
 const jsonLd=value=>JSON.stringify(value).replace(/</g,'\\u003c');
