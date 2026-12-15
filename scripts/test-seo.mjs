@@ -42,12 +42,25 @@ assert(forecastScript.includes('reviewWasOpen'),'Ten-draw review should remain e
 assert(forecastScript.includes('fold-special-history'),'Twenty-draw metrics need their own in-place disclosure');
 const specialPage=await read('special/index.html');
 assert(homepage.includes('id="specialPredictionRecent10Fallback"'),'Static ten-period review fallback missing from homepage');
-assert(homepage.includes('最近10期預測回顧（點擊展開）'),'Static homepage ten-period review heading missing');
-assert(homepage.indexOf('最近10期預測回顧（點擊展開）')<homepage.indexOf('特別號觀察池（舊版統計'),'Recent ten forecast review must precede long backup rankings');
-assert(specialPage.includes('最近10期預測回顧（點擊展開）'),'Ten-period review missing from standalone special page');
-assert(specialPage.includes('查看當期開獎前10個預測號碼'),'Standalone special page lacks archived per-draw details');
-assert(specialPage.indexOf('最近10期預測回顧（點擊展開）')<specialPage.indexOf('01–49特別號累計次數'),'Review link should appear above long number table');
+assert(homepage.includes('最近10期預測回顧'),'Approved ten-period card heading missing from homepage');
+assert(homepage.indexOf('最近10期預測回顧')<homepage.indexOf('特別號觀察池（舊版統計'),'Approved review must precede legacy ranking');
+assert(specialPage.includes('最近10期預測回顧'),'Approved review missing from standalone special page');
+assert(specialPage.includes('forecast-review-balls'),'Standalone special page missing expandable 5-column ranked number grids');
+assert(specialPage.indexOf('最近10期預測回顧')<specialPage.indexOf('01–49特別號累計次數'),'Review should appear above number table');
 assert(forecastScript.includes('staticFallback.hidden=false'),'Static review must remain visible regardless of JSON state');
+for(const [html,name] of [[homepage,'homepage'],[specialPage,'standalone special']]){
+ assert(html.includes('forecast-review-top-summary'),name+' 20-period stats panel missing');
+ assert(html.includes('forecast-review-top-grid'),name+' 4-column stats grid missing');
+ assert(html.includes('forecast-review-accordion'),name+' 10-period expanded disclosure missing');
+ assert(html.includes('forecast-review-metrics'),name+' 3-value metrics card missing');
+ assert.equal((html.match(/class="forecast-review-item"/g)||[]).length,10,name+' must have exactly 10 individual tappable forecasts');
+ assert(html.includes('forecast-review-result hit'),name+' should highlight hit ranks in red');
+}
+const approvedStyles=await read('styles.css');
+assert(approvedStyles.includes('.forecast-review-top-grid'),'Approved scorecard styling missing');
+assert(approvedStyles.includes('.forecast-review-item'),'Approved period card styling missing');
+assert(homepage.includes('styles.css?v=3.3.0'),'Stylesheet cache version stale');
+assert(specialPage.includes('styles.css?v=3.3.0'),'Standalone stylesheet cache version stale');
 const compactScript=await read('compact-ui.js');
 assert(!compactScript.includes('fold(stat,'),'Compact script must never move live special stats outside their dynamic root');
 assert(homepage.includes('special-prediction.js?v=1.0.9'),'Last-ten script cache-bust missing');
