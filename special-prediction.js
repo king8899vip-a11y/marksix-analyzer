@@ -143,12 +143,12 @@
    html+='</div><p class="forecast-meta">只統計開獎前真實存檔的預測，樣本少於20期時顯示實際樣本數。</p></div></div></details>';
    // The ten-draw review is a separate, visible one-tap entry, not nested
    // inside the collapsed twenty-draw statistics.
-   if(historyDraws.length)html+='<div class="forecast-card forecast-review-standalone">'+recentTenReview(data,historyDraws)+'</div>';
+   if(historyDraws.length&&!document.getElementById('specialPredictionRecent10Fallback'))html+='<div class="forecast-card forecast-review-standalone">'+recentTenReview(data,historyDraws)+'</div>';
    const reviewWasOpen=!!root.querySelector('.review-ten[open]');
    const statisticsWereOpen=!!root.querySelector('#fold-special-history[open]');
    root.innerHTML=html;
    const staticFallback=document.getElementById('specialPredictionRecent10Fallback');
-   if(staticFallback)staticFallback.hidden=historyDraws.length>0;
+   if(staticFallback)staticFallback.hidden=false;
    if(reviewWasOpen){const review=root.querySelector('.review-ten');if(review)review.open=true;}
    if(statisticsWereOpen){const statistics=root.querySelector('#fold-special-history');if(statistics)statistics.open=true;}
    const oldPool=document.querySelector('#specialPool'),oldRank=document.querySelector('#specialRanking');
