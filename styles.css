@@ -158,3 +158,69 @@ html[lang^="zh-"] :is(.brand,.draw-result-heading h1,.section-head h2,.page-titl
 .topbar .language-toggle{font-size:12px;font-weight:750;letter-spacing:0;min-width:49px;width:auto;padding:0 8px;white-space:nowrap;border-radius:12px}
 .topbar .language-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:375px){.topbar .language-toggle{min-width:43px;padding:0 5px;font-size:11px}}
+
+
+/* Approved special-number history card layout.
+   Four-column 20-draw summary, three metrics, tappable per-issue disclosure.
+   Dedicated styles avoid modifying the rest of the site's design. */
+.forecast-review-dashboard{
+ --fr-panel:var(--card,#fff);--fr-item:var(--card,#fff);--fr-outline:var(--line,#dbe3f0);
+ --fr-text:var(--text,#162033);--fr-muted:var(--muted,#718096);
+ color:var(--fr-text);margin:16px 0 24px;min-width:0;overflow-wrap:anywhere
+}
+body.dark .forecast-review-dashboard{
+ --fr-panel:#242424;--fr-item:#0b0b0b;--fr-outline:#303030;
+ --fr-text:#f7f7f7;--fr-muted:#aaa
+}
+.forecast-review-top-summary{padding:18px 16px;border:1px solid var(--fr-outline);background:var(--fr-panel);border-radius:16px}
+.forecast-review-top-summary h3{color:var(--fr-text);font-size:18px;font-weight:750;line-height:1.35;margin:0 0 16px}
+.forecast-review-top-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.forecast-review-top-stat{text-align:center;min-width:0;font-variant-numeric:tabular-nums}
+.forecast-review-top-stat span{display:block;color:var(--fr-muted);font-size:13px;line-height:1.5}
+.forecast-review-top-stat strong{display:block;font-size:clamp(17px,4.5vw,25px);line-height:1.6;font-weight:800;color:var(--fr-text);white-space:nowrap}
+.forecast-review-top-summary>p{margin:13px 0 0;color:var(--fr-muted);font-size:12px;line-height:1.55}
+.forecast-review-accordion{margin:20px 0 0}
+.forecast-review-header{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:0 0 14px;color:var(--fr-text)}
+.forecast-review-header::-webkit-details-marker,.forecast-review-item>summary::-webkit-details-marker{display:none}
+.forecast-review-header>span:first-child{display:grid;gap:4px}
+.forecast-review-header strong{font-size:20px;line-height:1.35;font-weight:800}
+.forecast-review-header small{font-size:13px;color:var(--fr-muted);line-height:1.45}
+.forecast-review-arrow{font-size:22px;line-height:1;transform:rotate(0deg);transition:transform .12s ease}
+.forecast-review-accordion:not([open]) .forecast-review-arrow{transform:rotate(180deg)}
+.forecast-review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:1px solid var(--fr-outline);border-radius:14px;background:var(--fr-item);padding:14px 6px;margin:0 0 12px}
+.forecast-review-metrics>div{text-align:center;display:grid;gap:3px;min-width:0}
+.forecast-review-metrics strong{font-size:clamp(23px,6.5vw,32px);font-weight:800;line-height:1.25;color:var(--fr-text);font-variant-numeric:tabular-nums}
+.forecast-review-metrics span{font-size:12px;font-weight:600;color:var(--fr-muted)}
+.forecast-review-items{display:grid;gap:10px}
+.forecast-review-item{min-width:0;border:1px solid var(--fr-outline);border-radius:15px;background:var(--fr-item);overflow:hidden}
+.forecast-review-issue-head{display:flex;align-items:center;gap:10px;min-height:80px;padding:16px 14px;color:var(--fr-text);list-style:none;cursor:pointer}
+.forecast-review-item:not(details) .forecast-review-issue-head{cursor:default}
+.forecast-review-issue-info{min-width:0;flex:1;display:grid;gap:4px}
+.forecast-review-issue-info b{font-size:17px;font-weight:800;line-height:1.4;white-space:nowrap}
+.forecast-review-issue-info small{font-size:12px;color:var(--fr-muted);line-height:1.4}
+.forecast-review-result{font-weight:650;font-size:14px;color:var(--fr-muted);white-space:nowrap}
+.forecast-review-result.hit{color:#ed4545}
+.forecast-review-chevron{font-size:19px;line-height:1;color:var(--fr-muted);transition:transform .12s}
+.forecast-review-item[open] .forecast-review-chevron{transform:rotate(180deg)}
+.forecast-review-expanded{padding:12px 14px 16px;border-top:1px solid var(--fr-outline)}
+.forecast-review-expanded>p:first-child{margin:0 0 12px;font-size:12px;color:var(--fr-muted)}
+.forecast-review-balls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.forecast-review-ball{border-radius:10px;background:var(--fr-panel);border:1px solid var(--fr-outline);min-width:0;padding:10px 2px;display:grid;justify-items:center;gap:2px;color:var(--fr-text)}
+.forecast-review-ball b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.25}
+.forecast-review-ball small{font-size:11px;color:var(--fr-muted)}
+.forecast-review-ball.hit{background:#b91c1c;border-color:#a71d1d;color:#fff}
+.forecast-review-ball.hit small{color:#fff}
+.forecast-review-note{color:var(--fr-muted);font-size:12px;line-height:1.55;margin:11px 0}
+.forecast-review-expanded a{font-size:12px;color:var(--blue,#246bfd);text-decoration:underline}
+@media(max-width:390px){
+ .forecast-review-top-summary{padding:14px 10px}
+ .forecast-review-issue-head{padding:12px 10px;gap:6px}
+ .forecast-review-issue-info b{font-size:15px}
+ .forecast-review-issue-info small{font-size:11px}
+ .forecast-review-result{font-size:12px}
+ .forecast-review-metrics span{font-size:11px}
+ .forecast-review-balls{gap:5px}
+}
+/* Original pre-dashboard ranking is only a legacy backup; avoid showing it
+   instead of the approved screenshot-style review when scripts cannot load. */
+#special>.section-head,#special>#specialPool,#special>#specialRanking{display:none!important}
