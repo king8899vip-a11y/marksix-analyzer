@@ -136,14 +136,14 @@
     const hit=previous.hitRank;
     html+=`<div class="forecast-card"><h3>第 ${safe(previous.targetIssue)} 期 · 实际特别号 ${fmt(previous.actualSpecial)}</h3><p>${hit?'命中 Top '+hit+'（红色标记）':'未命中 Top10'}</p><div class="forecast-pool">${numbers(previous.top10,previous.actualSpecial)}</div><p class="forecast-meta">本期号码沿用开奖前保存的预测档案，未按开奖结果重新排序。</p></div>`;
    }else html+='<p class="forecast-meta">目前尚无可验证的旧期预测档案；不补造历史命中记录。</p>';
-   // Keep both disclosures inside the dashboard. Moving an asynchronously
-   // rendered card outside root caused it to disappear on subsequent refreshes.
-   html+='<details id="fold-special-history" class="compact-fold"><summary>最近20期預測命中統計 · 點擊展開</summary><div class="compact-body"><div class="forecast-card"><h3>最近20期已存檔預測驗證</h3><div class="forecast-history">';
-   for(const k of [1,3,6,10]){let r=stats[k];html+=`<span>Top${k}：${r?.total?`${r.hits}/${r.total} (${r.rate}%)`:'暫無完整記錄'}</span>`;}
-   html+='</div><p class="forecast-meta">只統計開獎前真實存檔的預測，樣本少於20期時顯示實際樣本數。</p></div></div></details>';
-   // The ten-draw review is a separate, visible one-tap entry, not nested
-   // inside the collapsed twenty-draw statistics.
-   if(historyDraws.length&&!document.getElementById('specialPredictionRecent10Fallback'))html+='<div class="forecast-card forecast-review-standalone">'+recentTenReview(data,historyDraws)+'</div>';
+   // The approved screenshot-style history and statistics are pre-rendered
+   // above this dashboard; do not append competing layouts below the forecast.
+   if(!document.getElementById('specialPredictionRecent10Fallback')){
+     html+='<details id="fold-special-history" class="compact-fold"><summary>最近20期預測命中統計 · 點擊展開</summary><div class="compact-body"><div class="forecast-card"><h3>最近20期已存檔預測驗證</h3><div class="forecast-history">';
+     for(const k of [1,3,6,10]){let r=stats[k];html+=`<span>Top${k}：${r?.total?`${r.hits}/${r.total} (${r.rate}%)`:'暫無完整記錄'}</span>`;}
+     html+='</div><p class="forecast-meta">只統計開獎前真實存檔的預測，樣本少於20期時顯示實際樣本數。</p></div></div></details>';
+     if(historyDraws.length)html+='<div class="forecast-card forecast-review-standalone">'+recentTenReview(data,historyDraws)+'</div>';
+   }
    const reviewWasOpen=!!root.querySelector('.review-ten[open]');
    const statisticsWereOpen=!!root.querySelector('#fold-special-history[open]');
    root.innerHTML=html;
