@@ -12,6 +12,37 @@ const CN={horse:'马',snake:'蛇',dragon:'龙',rabbit:'兔',tiger:'虎',ox:'牛'
 const fifth=h.draws.filter(d=>d.issue>='26/047'&&d.issue<='26/999').sort((a,b)=>a.issue.localeCompare(b.issue));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+
+const predPad=n=>String(n).padStart(2,'0');
+async function predictionVerificationHtml(){
+ const latest20=[...fifth].slice(-20).reverse();
+ let verified=0,hit10=0;
+ const rows=[];
+ for(const draw of latest20){
+  const slug=draw.issue.replace('/','-');
+  let archive=null;
+  try{archive=JSON.parse(await readFile(new URL('data/predictions/special-'+slug+'.json',root),'utf8'))}
+  catch(e){if(e.code!=='ENOENT')throw e}
+  const valid=archive&&archive.targetIssue===draw.issue&&archive.sourceThroughIssue<draw.issue
+   &&Array.isArray(archive.top10)&&archive.top10.length===10
+   &&new Set(archive.top10.map(x=>x.number)).size===10
+   &&archive.top10.every(x=>Number.isInteger(x.number)&&x.number>=1&&x.number<=49)
+   &&Number.isFinite(Date.parse(archive.generatedAt))
+   &&Date.parse(archive.generatedAt)<Date.parse(draw.date+'T13:30:00Z');
+  const basics='<th scope="row"><a href="/marksix-analyzer/draw/'+slug+'/">'+esc(draw.issue)+'</a><small>'+esc(draw.date)+'</small></th><td>'+predPad(draw.special)+'</td>';
+  if(!valid){
+   rows.push('<tr class="forecast-row">'+basics+'<td>無事前存檔</td><td>—</td></tr>');
+   continue;
+  }
+  verified++;
+  const idx=archive.top10.findIndex(x=>x.number===draw.special);
+  const rank=idx<0?null:idx+1;
+  if(rank!==null)hit10++;
+  const top10=archive.top10.map(x=>x.number===draw.special?'<strong style="color:#b91c1c">'+predPad(x.number)+'</strong>':predPad(x.number)).join('、');
+  rows.push('<tr class="forecast-row">'+basics+'<td>'+(rank?'命中 Top'+rank:'未命中 Top10')+'</td><td><details><summary>開獎前 Top10</summary><p>'+top10+'</p><p><small>鎖定：'+esc(archive.generatedAt)+' · 依據至'+esc(archive.sourceThroughIssue)+'期</small></p><a href="/marksix-analyzer/data/predictions/special-'+slug+'.json">查看原始存檔</a></details></td></tr>');
+ }
+ return '<section class="card explanation"><h2>最近'+latest20.length+'期特別號預測命中明細</h2><p>以下逐期對照已公佈的實際特別號與開獎前獨立保存的 Top10 排名，不以開獎後新生成的預測冒充歷史紀錄。</p><p>最近'+latest20.length+'期中，已核實事前留檔'+verified+'期、無存檔'+(latest20.length-verified)+'期；Top10 命中'+hit10+'/'+verified+'期'+(verified?'（'+(hit10/verified*100).toFixed(1)+'%）':'')+'。缺少事前存檔的期數不納入命中率分母。</p><div style="max-width:100%;overflow-x:auto"><table><caption>最近'+latest20.length+'期開獎前預測逐期驗證</caption><thead><tr><th scope="col">期號／日期</th><th scope="col">實際特別號</th><th scope="col">命中情況</th><th scope="col">預測明細</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div><p>點擊「開獎前 Top10」可以展開原始預測號碼、命中排名及檔案來源。歷史命中率屬回顧統計，並不證明下一期更容易命中。</p></section>';
+}
 const jsonLd=value=>JSON.stringify(value).replace(/</g,'\\u003c');
 function seoMetadata(path,title,description){
  const url=canonicalBase+'/'+path.replace(/index\.html$/,'');
@@ -27,7 +58,7 @@ function seoMetadata(path,title,description){
  return '<script type="application/ld+json">'+jsonLd(page)+'</script>';
 }
 const shell=(title,desc,body)=>`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/marksix-analyzer/styles.css?v=3.2.9"><link rel="stylesheet" href="/marksix-analyzer/font-accessibility.css?v=1.0.4"></head><body><div class="app-shell"><header class="topbar"><div><div class="brand">六合彩数据中心</div><div class="subtitle">Mark Six Data Hub · 历史数据统计</div></div><button id="themeBtn" class="icon-btn" type="button" aria-label="切换黑白主题">◐</button></header><main><nav class="portal-breadcrumbs" aria-label="资料导航"><a href="/marksix-analyzer/">首页</a><a href="/marksix-analyzer/draw/">开奖</a><a href="/marksix-analyzer/number/">号码</a><a href="/marksix-analyzer/zodiac/">生肖</a><a href="/marksix-analyzer/search/">搜索</a></nav>${body}<p class="fineprint"><a href="/marksix-analyzer/">返回数据中心</a> · 历史统计不代表未来开奖概率。</p></main></div><script src="/marksix-analyzer/theme-sync.js?v=1.0.0" defer></script><script src="/marksix-analyzer/config.js?v=3.1.1" defer></script><script src="/marksix-analyzer/analytics.js?v=3.1.1" defer></script></body></html>`;
-function enrichSeo(path){
+async function enrichSeo(path){
  const pad=n=>String(n).padStart(2,'0');
  const hLink=d=>'<a href="/marksix-analyzer/draw/'+d.issue.replace('/','-')+'/">'+d.issue+'</a>';
  const details=path.match(/^draw\/(\d{2})-(\d{3})\/index\.html$/);
@@ -65,6 +96,7 @@ function enrichSeo(path){
   return '<section class="card explanation"><h2>生肖近10／20／50期命中统计</h2><p>当期7个号码里只要有任何1个属于该生肖，就计为命中1期；同期开奖重复出现不重复计数。特别号计数单独列示。</p><div style="overflow-x:auto"><table><thead><tr><th>范围</th><th>命中期数</th><th>特别号期数</th></tr></thead><tbody>'+wins+'</tbody></table></div><p>当前2026年生肖号码为：'+nums.map(n=>'<a href="/marksix-analyzer/number/'+pad(n)+'/">'+pad(n)+'</a>').join('、')+'。</p></section>';
  }
  if(path==='special/index.html'){
+  const verification=await predictionVerificationHtml();
   const sample=fifth.slice(-50);
   const counts=Array.from({length:49},(_,i)=>{
    const number=i+1;
@@ -75,7 +107,7 @@ function enrichSeo(path){
    return '<tr><th>最近'+rows.length+'期</th><td>'+rows.length+'</td><td>'+new Set(rows.map(d=>d.special)).size+'</td></tr>';
   }).join('');
   const body=counts.map(c=>'<tr><th scope="row"><a href="/marksix-analyzer/number/'+pad(c.number)+'/">'+pad(c.number)+'</a></th><td>'+c.total+'</td><td>'+c.recent+'</td><td>'+(c.draw?hLink(c.draw)+'（'+c.draw.date+'）':'樣本內未出現')+'</td></tr>').join('');
-  return '<section class="card explanation"><h2>香港六合彩特別號歷史統計｜研究範圍與計算方式</h2><p>本站將每期唯一的特別號與6個正選號碼分開計算。數據涵蓋第五代攪珠機已核實的'+fifth.length+'期，最近一期為'+(fifth.at(-1)?.issue||'—')+'（'+(fifth.at(-1)?.date||'—')+'）。以下數字是已發生結果，不代表下一期推薦號碼。</p><div style="overflow-x:auto"><table><caption>各樣本期數中出現過多少個不同特別號</caption><thead><tr><th>統計範圍</th><th>期數</th><th>不重複的特別號</th></tr></thead><tbody>'+wins+'</tbody></table></div><h2>01–49特別號次數對照</h2><p>每行都可進入該號碼的獨立歷史頁，核查正選與特別號的差異。最近50期與全樣本不是相同期間，請注意樣本大小。</p><div style="overflow-x:auto"><table><caption>截至'+(fifth.at(-1)?.date||'最新一期')+'的特別號累計次數與最近50期</caption><thead><tr><th scope="col">號碼</th><th scope="col">全樣本</th><th scope="col">近'+sample.length+'期</th><th scope="col">最近特別號期數</th></tr></thead><tbody>'+body+'</tbody></table></div><h3>特別號很久沒有出現，下一期更容易中嗎？</h3><p>不能這樣推斷。在公平抽取條件下，任一指定號碼成為特別號的理論機率為1/49，歷史遺漏與上期結果不會提高下期出現的機率。長期觀察到的差異也可能只是隨機波動。</p><h3>特別號和正選號碼統計有什麼差別？</h3><p>每期正選有6個號碼，特別號只有1個，因此應分開計算並使用各自合理的理論機率。本站的觀察池屬歷史研究及事前排名記錄，只有開獎前已保存的預測才應納入事後驗證，不能用回填結果宣稱準確。</p><p>相關資料：<a href="/marksix-analyzer/draw/">香港六合彩歷史開獎紀錄</a> · <a href="/marksix-analyzer/number/">49個號碼統計</a> · <a href="/marksix-analyzer/machine/compare/">第五代攪珠機前後對比</a> · <a href="/marksix-analyzer/methodology/">統計方法與官方來源</a>。</p></section>';
+  return verification+'<section class="card explanation"><h2>香港六合彩特別號歷史統計｜研究範圍與計算方式</h2><p>本站將每期唯一的特別號與6個正選號碼分開計算。數據涵蓋第五代攪珠機已核實的'+fifth.length+'期，最近一期為'+(fifth.at(-1)?.issue||'—')+'（'+(fifth.at(-1)?.date||'—')+'）。以下數字是已發生結果，不代表下一期推薦號碼。</p><div style="overflow-x:auto"><table><caption>各樣本期數中出現過多少個不同特別號</caption><thead><tr><th>統計範圍</th><th>期數</th><th>不重複的特別號</th></tr></thead><tbody>'+wins+'</tbody></table></div><h2>01–49特別號次數對照</h2><p>每行都可進入該號碼的獨立歷史頁，核查正選與特別號的差異。最近50期與全樣本不是相同期間，請注意樣本大小。</p><div style="overflow-x:auto"><table><caption>截至'+(fifth.at(-1)?.date||'最新一期')+'的特別號累計次數與最近50期</caption><thead><tr><th scope="col">號碼</th><th scope="col">全樣本</th><th scope="col">近'+sample.length+'期</th><th scope="col">最近特別號期數</th></tr></thead><tbody>'+body+'</tbody></table></div><h3>特別號很久沒有出現，下一期更容易中嗎？</h3><p>不能這樣推斷。在公平抽取條件下，任一指定號碼成為特別號的理論機率為1/49，歷史遺漏與上期結果不會提高下期出現的機率。長期觀察到的差異也可能只是隨機波動。</p><h3>特別號和正選號碼統計有什麼差別？</h3><p>每期正選有6個號碼，特別號只有1個，因此應分開計算並使用各自合理的理論機率。本站的觀察池屬歷史研究及事前排名記錄，只有開獎前已保存的預測才應納入事後驗證，不能用回填結果宣稱準確。</p><p>相關資料：<a href="/marksix-analyzer/draw/">香港六合彩歷史開獎紀錄</a> · <a href="/marksix-analyzer/number/">49個號碼統計</a> · <a href="/marksix-analyzer/machine/compare/">第五代攪珠機前後對比</a> · <a href="/marksix-analyzer/methodology/">統計方法與官方來源</a>。</p></section>';
  }
 
  return '';
@@ -84,7 +116,7 @@ async function put(path,html){
  const relative='../'.repeat(path.split('/').length-1)||'./';
  const title=html.match(/<title>([^<]*)<\/title>/)?.[1]||'六合彩数据中心';
  const description=html.match(/<meta name="description" content="([^"]*)"/)?.[1]||'';
- html=html.replace('<p class="fineprint">',enrichSeo(path)+'<p class="fineprint">');
+ html=html.replace('<p class="fineprint">',(await enrichSeo(path))+'<p class="fineprint">');
  html=html.replaceAll('/marksix-analyzer/',relative);
  html=html.replace("</head>",'<link rel="canonical" href="'+canonicalBase+'/'+path.replace('index.html','')+'">'+seoMetadata(path,title,description)+'</head>');
  html=toTraditional(html.replace('</body>','<script type="module" src="'+relative+'locale-zh-hant.js?v=2.1.3"></script></body>'));
