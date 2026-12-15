@@ -64,13 +64,8 @@
   for(const [id,title] of [['modelSummary','模型评分与验证说明'],['specialValidation','特别号历史滚动回测']]){
    const el=document.getElementById(id);if(el)fold(el,title,'fold-'+id);
   }
-  const dash=document.getElementById('specialPredictionDashboard');
-  if(dash&&!document.getElementById('fold-special-history')){
-   const heading=[...dash.querySelectorAll(':scope > .section-head')].find(x=>x.textContent.includes('上一期预测验证'));
-   const stat=[...dash.querySelectorAll(':scope > .forecast-card')].find(x=>x.textContent.includes('最近20期已存档预测验证'));
-   // Keep last draw verification and its red hit visible. Only fold detailed performance.
-   if(stat)fold(stat,'最近20期预测命中统计 · 点击展开','fold-special-history');
-  }
+  // Special forecast disclosures are rendered in place by special-prediction.js.
+  // Do not relocate its live cards: moving them breaks subsequent data reloads.
  }
  apply();
  let queued=false;
