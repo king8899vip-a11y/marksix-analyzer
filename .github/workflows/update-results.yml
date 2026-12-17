@@ -34,6 +34,7 @@ on:
       - 'special-prediction.js'
       - 'scripts/update-next-draw.mjs'
       - 'scripts/test-schedule.mjs'
+      - 'scripts/test-draw-prediction-sync.mjs'
       - 'schedule.js'
 permissions:
   contents: write
@@ -59,6 +60,7 @@ jobs:
       - name: Generate and verify V2 Traditional SEO pages
         run: |
           node scripts/test-comparison.mjs
+          node scripts/test-draw-prediction-sync.mjs
           node scripts/lock-special-prediction.mjs
           node scripts/generate-pages.mjs
           node scripts/test-seo.mjs
@@ -80,6 +82,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             node scripts/update-results.mjs
+            node scripts/test-draw-prediction-sync.mjs
             node scripts/lock-special-prediction.mjs
             node scripts/generate-pages.mjs
             node scripts/test-seo.mjs
