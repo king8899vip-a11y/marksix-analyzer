@@ -174,7 +174,7 @@ function renderStatus(){let s=document.querySelector('#updateStatus');if(!s){s=d
 // The official stream can publish a draw before GitHub Pages publishes the
 // matching *next* pre-draw forecast. Only switch to a new draw after the
 // complete, immutable draw+prediction bundle and page HTML are available.
-const displayedNextForecast=()=>document.querySelector('#specialNextForecastCard .special-next-header h2')?.textContent?.match(/\\d{2}\\/\\d{3}/)?.[0]||null;
+const displayedNextForecast=()=>document.querySelector('#specialNextForecastCard .special-next-header h2')?.textContent?.match(/\d{2}\/\d{3}/)?.[0]||null;
 async function synchronizedDrawAndPrediction(expectedIssue){
  const nonce=Date.now();
  const [historyResponse,forecastResponse]=await Promise.all([
@@ -186,7 +186,7 @@ async function synchronizedDrawAndPrediction(expectedIssue){
  const last=drawHistory?.draws?.[0];
  const next=forecast?.current;
  if(!last||!next||last.issue<expectedIssue||forecast.latestResultIssue!==last.issue
-  ||next.sourceThroughIssue!==last.issue||!/^\\d{2}\\/\\d{3}$/.test(next.targetIssue||'')
+  ||next.sourceThroughIssue!==last.issue||!/^\d{2}\/\d{3}$/.test(next.targetIssue||'')
   ||next.targetIssue<=last.issue||!Array.isArray(next.top10)||next.top10.length!==10
   ||new Set(next.top10.map(x=>x.number)).size!==10
   ||!next.top10.every(x=>Number.isInteger(x.number)&&x.number>=1&&x.number<=49))return null;
