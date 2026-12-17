@@ -171,8 +171,54 @@ function bindUI(){
 }
 function renderModelSummary(h){const bt=walkForwardBacktest(h),top=snapshot.zodiacRanking?.[0];let e=document.querySelector('#modelSummary');if(!e){e=document.createElement('div');e.id='modelSummary';e.className='card explanation';document.querySelector('#machine').append(e)}const valid=bt.total>=20&&bt.roiPct>0&&bt.lastRoi>0;e.innerHTML=`<h3>模型 v2.0 · 固定规则</h3><p><b>当前单肖第一：</b>${top?.name||'—'}　<b>模型状态：</b>${valid?'样本外暂为正':'暂无稳定样本外优势'}</p><p class="fineprint">最近${bt.last20}期：${bt.lastWins}/${bt.last20}命中 · ROI ${bt.lastRoi>=0?'+':''}${bt.lastRoi.toFixed(1)}% ｜ 累计ROI ${bt.roiPct>=0?'+':''}${bt.roiPct.toFixed(1)}%</p><p class="fineprint">26/099：临时备用机事件，仅标记观察，不参与人工加权。</p>`}
 function renderStatus(){let s=document.querySelector('#updateStatus');if(!s){s=document.createElement('p');s.id='updateStatus';s.className='notice';document.querySelector('.latest-card').after(s)}s.textContent=`开奖来源：香港赛马会 · 第五代样本 ${snapshot.sampleCount} 期 · 已自动重算号码/生肖/ROI/滚动回测。`}
+// The official stream can publish a draw before GitHub Pages publishes the
+// matching *next* pre-draw forecast. Only switch to a new draw after the
+// complete, immutable draw+prediction bundle and page HTML are available.
+const displayedNextForecast=()=>document.querySelector('#specialNextForecastCard .special-next-header h2')?.textContent?.match(/\\d{2}\\/\\d{3}/)?.[0]||null;
+async function synchronizedDrawAndPrediction(expectedIssue){
+ const nonce=Date.now();
+ const [historyResponse,forecastResponse]=await Promise.all([
+  fetch('./data/history.json?sync='+nonce,{cache:'no-store'}),
+  fetch('./data/predictions/summary.json?sync='+nonce,{cache:'no-store'})
+ ]);
+ if(!historyResponse.ok||!forecastResponse.ok)return null;
+ const [drawHistory,forecast]=await Promise.all([historyResponse.json(),forecastResponse.json()]);
+ const last=drawHistory?.draws?.[0];
+ const next=forecast?.current;
+ if(!last||!next||last.issue<expectedIssue||forecast.latestResultIssue!==last.issue
+  ||next.sourceThroughIssue!==last.issue||!/^\\d{2}\\/\\d{3}$/.test(next.targetIssue||'')
+  ||next.targetIssue<=last.issue||!Array.isArray(next.top10)||next.top10.length!==10
+  ||new Set(next.top10.map(x=>x.number)).size!==10
+  ||!next.top10.every(x=>Number.isInteger(x.number)&&x.number>=1&&x.number<=49))return null;
+ // CDN propagation can lag a pushed JSON file. Verify the HTML too before
+ // refreshing to prevent landing on a half-updated page.
+ const pageResponse=await fetch('./?syncProbe='+encodeURIComponent(next.targetIssue)+'&t='+nonce,{cache:'no-store'});
+ if(!pageResponse.ok)return null;
+ const html=await pageResponse.text();
+ if(!html.includes('id="specialNextForecastCard"')
+   ||!html.includes('第 '+next.targetIssue+' 期')
+   ||!html.includes('forecast-review-top-summary'))return null;
+ return {last,next,drawHistory,forecast};
+}
+function activateSynchronizedPage(bundle){
+ const displayed=displayedNextForecast();
+ if(displayed===bundle.next.targetIssue)return false;
+ const url=new URL(window.location.href);
+ url.searchParams.set('draw-sync',bundle.last.issue.replace('/','-'));
+ const panel=document.querySelector('.page.active')?.id;
+ if(panel&&panel!=='home')url.hash=panel;
+ window.location.replace(url.href);
+ return true;
+}
 async function refreshResults(){try{
- const loaded=await loadHistory();if(historyCache?.draws){const merged=new Map(loaded.draws.map(d=>[d.issue,d]));historyCache.draws.forEach(d=>{if(!merged.has(d.issue))merged.set(d.issue,d)});loaded.draws=[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.issue.localeCompare(a.issue));}historyCache=loaded;
+ const loaded=await loadHistory();
+ const currentStaticTarget=displayedNextForecast();
+ if(currentStaticTarget&&loaded?.draws?.[0]?.issue>=currentStaticTarget){
+  const bundle=await synchronizedDrawAndPrediction(loaded.draws[0].issue);
+  // Do not show a newer result with the old prediction card.
+  if(!bundle)return;
+  if(activateSynchronizedPage(bundle))return;
+ }if(historyCache?.draws){const merged=new Map(loaded.draws.map(d=>[d.issue,d]));historyCache.draws.forEach(d=>{if(!merged.has(d.issue))merged.set(d.issue,d)});loaded.draws=[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.issue.localeCompare(a.issue));}historyCache=loaded;
  snapshot=recalc(historyCache);
  if(!snapshot)throw Error('无可用历史数据');
  renderLatest();renderRankings();renderSpecialValidation();renderBacktest(historyCache);renderModelSummary(historyCache);renderTrafficHub(historyCache);if(pickRollingTimer===null)generatePick();renderStatus();document.querySelector("#loadError")?.remove()
@@ -182,12 +228,19 @@ async function refreshResults(){try{
  if(!box){box=document.createElement('div');box.id='loadError';box.className='notice';document.querySelector('.hero').after(box)}
  box.textContent='数据加载失败：'+(e&&e.message?e.message:'未知错误')+'。请刷新页面重试。'
 }}
-async function boot(){bindUI();await refreshResults();startOfficialSync();setInterval(()=>{if(!document.hidden)refreshResults()},(window.APP_CONFIG?.REFRESH_MINUTES||30)*60000)}boot();
+async function boot(){bindUI();const requested=window.location.hash.slice(1);if(['home','numbers','zodiac','special','machine'].includes(requested))showPage(requested);await refreshResults();startOfficialSync();setInterval(()=>{if(!document.hidden)refreshResults()},(window.APP_CONFIG?.REFRESH_MINUTES||30)*60000)}boot();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).catch(()=>{}));
 function verifiedOfficialDraws(rows){if(!Array.isArray(rows))throw Error('官方数据格式异常');const completed=rows.filter(r=>r.status==='Result').map(r=>{const main=r.drawResult?.drawnNo,special=r.drawResult?.xDrawnNo;if(!/^\d{4}$/.test(String(r.year))||!Number.isInteger(r.no)||r.no<1||r.no>999||!Array.isArray(main)||main.length!==6||![...main,special].every(n=>Number.isInteger(n)&&n>=1&&n<=49)||new Set([...main,special]).size!==7)throw Error('官方号码未完整确认');const date=String(r.drawDate).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('开奖日期异常');return{issue:String(r.year).slice(-2)+'/'+String(r.no).padStart(3,'0'),date,main:[...main].sort((a,b)=>a-b),special}});if(!completed.length)throw Error('暂未取得已确认结果');return completed.sort((a,b)=>b.date.localeCompare(a.date)||b.issue.localeCompare(a.issue))}
 function startOfficialSync(){const card=document.createElement('details');card.className='card explanation';const title=document.createElement('summary');title.textContent='官方结果同步';const status=document.createElement('p');status.setAttribute('role','status');status.textContent='正在核对香港赛马会结果…';const note=document.createElement('p');note.className='fineprint';note.textContent='网页可见时每15秒检查；官方发布完整结果后更新。号码按大小排列，不代表出球顺序。';const button=document.createElement('button');button.className='primary';button.textContent='立即核对';card.append(title,status,note,button);document.querySelector('.latest-card').after(card);let busy=false,timer=null,lastChecked=null;
 const request={variables:{lastNDraw:100},query:'query marksixResult($lastNDraw: Int){lotteryDraws(lastNDraw:$lastNDraw){year no drawDate status drawResult{drawnNo xDrawnNo}}}'};
-async function check(){if(busy||document.hidden)return;clearTimeout(timer);busy=true;button.disabled=true;try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);let response;try{response=await fetchLiveResult(request,controller.signal)}finally{clearTimeout(timeout)}if(!response.ok)throw Error('官方连接暂不可用');const body=await response.json();if(body.errors)throw Error('官方服务暂不可用');const draws=verifiedOfficialDraws(body.data?.lotteryDraws),latest=draws[0];if(snapshot?.latest&&(latest.date<snapshot.latest.date||latest.issue<snapshot.latest.issue))throw Error('结果服务返回旧期号');const changed=JSON.stringify(snapshot?.latest)!==JSON.stringify(latest);if(snapshot){historyCache.nextDraw=body.data.nextDraw|| (historyCache.nextDraw?.basedOnIssue===latest.issue?historyCache.nextDraw:MarkSixSchedule.pending(latest));snapshot.nextDraw=historyCache.nextDraw;}if(snapshot&&changed){snapshot.latest=latest;if(historyCache?.draws){const merged=new Map(historyCache.draws.map(d=>[d.issue,d]));draws.forEach(d=>merged.set(d.issue,d));historyCache={...historyCache,draws:[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.issue.localeCompare(a.issue)),checkedAt:new Date().toISOString()};snapshot=recalc(historyCache);renderRankings();renderSpecialValidation();renderBacktest(historyCache);renderModelSummary(historyCache);}renderLatest();renderTrafficHub(historyCache);renderStatus()}if(snapshot)renderLatest();lastChecked=new Date().toLocaleString('zh-CN',{timeZone:'Asia/Hong_Kong',hour12:false});status.textContent='已连接官方 · 最新确认 '+latest.issue+'期 · 核对时间 '+lastChecked+'（香港时间）'}catch(e){status.textContent='暂时无法核对官方结果，保留原显示数据。'+(lastChecked?'上次成功核对：'+lastChecked+'。':'')+'15秒后重试。'}finally{busy=false;button.disabled=false;if(!document.hidden)timer=setTimeout(check,15000)}}
+async function check(){if(busy||document.hidden)return;clearTimeout(timer);busy=true;button.disabled=true;try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);let response;try{response=await fetchLiveResult(request,controller.signal)}finally{clearTimeout(timeout)}if(!response.ok)throw Error('官方连接暂不可用');const body=await response.json();if(body.errors)throw Error('官方服务暂不可用');const draws=verifiedOfficialDraws(body.data?.lotteryDraws),latest=draws[0];if(snapshot?.latest&&(latest.date<snapshot.latest.date||latest.issue<snapshot.latest.issue))throw Error('结果服务返回旧期号');const changed=JSON.stringify(snapshot?.latest)!==JSON.stringify(latest);if(snapshot&&changed&&latest.issue>snapshot.latest.issue){
+ const paired=await synchronizedDrawAndPrediction(latest.issue);
+ if(!paired){
+  status.textContent='官方第'+latest.issue+'期結果已確認，下一期特別號預測正在同步；暫保留上一個完整版本。';
+  return;
+ }
+ if(activateSynchronizedPage(paired))return;
+}if(snapshot){historyCache.nextDraw=body.data.nextDraw|| (historyCache.nextDraw?.basedOnIssue===latest.issue?historyCache.nextDraw:MarkSixSchedule.pending(latest));snapshot.nextDraw=historyCache.nextDraw;}if(snapshot&&changed){snapshot.latest=latest;if(historyCache?.draws){const merged=new Map(historyCache.draws.map(d=>[d.issue,d]));draws.forEach(d=>merged.set(d.issue,d));historyCache={...historyCache,draws:[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.issue.localeCompare(a.issue)),checkedAt:new Date().toISOString()};snapshot=recalc(historyCache);renderRankings();renderSpecialValidation();renderBacktest(historyCache);renderModelSummary(historyCache);}renderLatest();renderTrafficHub(historyCache);renderStatus()}if(snapshot)renderLatest();lastChecked=new Date().toLocaleString('zh-CN',{timeZone:'Asia/Hong_Kong',hour12:false});status.textContent='已连接官方 · 最新确认 '+latest.issue+'期 · 核对时间 '+lastChecked+'（香港时间）'}catch(e){status.textContent='暂时无法核对官方结果，保留原显示数据。'+(lastChecked?'上次成功核对：'+lastChecked+'。':'')+'15秒后重试。'}finally{busy=false;button.disabled=false;if(!document.hidden)timer=setTimeout(check,15000)}}
 button.addEventListener('click',check);document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)check()});check()}
 
 function zodiacOf(n){return Object.keys(Z).find(z=>Z[z].includes(n))||''}
