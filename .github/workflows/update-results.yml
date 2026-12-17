@@ -97,3 +97,51 @@ jobs:
           done
           echo 'Publish failed after retries against current main' >&2
           exit 1
+
+
+  publish:
+    name: Publish synchronized draw and forecast
+    needs: update
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout latest committed snapshot
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify results and next prediction belong to one snapshot
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          const history=JSON.parse(readFileSync('data/history.json','utf8'));
+          const forecast=JSON.parse(readFileSync('data/predictions/summary.json','utf8'));
+          const latest=history.draws[0];
+          const next=forecast.current;
+          const html=readFileSync('index.html','utf8');
+          if(!latest||!next||forecast.latestResultIssue!==latest.issue
+             ||next.sourceThroughIssue!==latest.issue||next.actualSpecial!==null
+             ||!Array.isArray(next.top10)||next.top10.length!==10
+             ||!html.includes('第 '+next.targetIssue+' 期')
+             ||!html.includes('forecast-review-top-summary'))
+              throw Error('Refusing to publish mismatched draw and prediction');
+          const special=readFileSync('special/index.html','utf8');
+          if(!special.includes('第 '+next.targetIssue+' 期'))throw Error('Special page out of sync');
+          console.log('SYNCHRONIZED_PUBLICATION_READY',latest.issue,'=>',next.targetIssue);
+          NODE
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload current Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: '.'
+      - name: Deploy updated draw and prediction together
+        id: deployment
+        uses: actions/deploy-pages@v4
