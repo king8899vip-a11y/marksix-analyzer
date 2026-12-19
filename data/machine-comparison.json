@@ -1,16 +1,16 @@
 {
-  "size": 87,
+  "size": 88,
   "before": {
-    "from": "2025-08-28",
+    "from": "2025-08-26",
     "to": "2026-05-02",
-    "first": "25/094",
+    "first": "25/093",
     "last": "26/046"
   },
   "after": {
     "from": "2026-05-05",
-    "to": "2026-12-17",
+    "to": "2026-12-19",
     "first": "26/047",
-    "last": "26/133"
+    "last": "26/134"
   },
   "rows": [
     {
@@ -19,35 +19,35 @@
       "special": 1,
       "beforeMain": 7,
       "beforeSpecial": 3,
-      "mainDelta": 3.4482758620689653,
-      "specialDelta": -2.2988505747126435
+      "mainDelta": 3.4090909090909087,
+      "specialDelta": -2.272727272727273
     },
     {
       "number": 2,
       "main": 12,
       "special": 0,
-      "beforeMain": 15,
+      "beforeMain": 16,
       "beforeSpecial": 3,
-      "mainDelta": -3.4482758620689653,
-      "specialDelta": -3.4482758620689653
+      "mainDelta": -4.545454545454546,
+      "specialDelta": -3.4090909090909087
     },
     {
       "number": 3,
       "main": 8,
       "special": 1,
-      "beforeMain": 9,
+      "beforeMain": 10,
       "beforeSpecial": 1,
-      "mainDelta": -1.1494252873563218,
+      "mainDelta": -2.272727272727273,
       "specialDelta": 0
     },
     {
       "number": 4,
-      "main": 14,
+      "main": 15,
       "special": 1,
       "beforeMain": 12,
       "beforeSpecial": 2,
-      "mainDelta": 2.2988505747126435,
-      "specialDelta": -1.1494252873563218
+      "mainDelta": 3.4090909090909087,
+      "specialDelta": -1.1363636363636365
     },
     {
       "number": 5,
@@ -55,7 +55,7 @@
       "special": 2,
       "beforeMain": 8,
       "beforeSpecial": 2,
-      "mainDelta": 6.896551724137931,
+      "mainDelta": 6.8181818181818175,
       "specialDelta": 0
     },
     {
@@ -63,9 +63,9 @@
       "main": 6,
       "special": 0,
       "beforeMain": 17,
-      "beforeSpecial": 0,
-      "mainDelta": -12.643678160919542,
-      "specialDelta": 0
+      "beforeSpecial": 1,
+      "mainDelta": -12.5,
+      "specialDelta": -1.1363636363636365
     },
     {
       "number": 7,
@@ -73,8 +73,8 @@
       "special": 1,
       "beforeMain": 7,
       "beforeSpecial": 4,
-      "mainDelta": 16.091954022988507,
-      "specialDelta": -3.4482758620689653
+      "mainDelta": 15.909090909090908,
+      "specialDelta": -3.4090909090909087
     },
     {
       "number": 8,
@@ -82,8 +82,8 @@
       "special": 5,
       "beforeMain": 9,
       "beforeSpecial": 2,
-      "mainDelta": 1.1494252873563218,
-      "specialDelta": 3.4482758620689653
+      "mainDelta": 1.1363636363636365,
+      "specialDelta": 3.4090909090909087
     },
     {
       "number": 9,
@@ -91,8 +91,8 @@
       "special": 1,
       "beforeMain": 10,
       "beforeSpecial": 3,
-      "mainDelta": 5.747126436781609,
-      "specialDelta": -2.2988505747126435
+      "mainDelta": 5.681818181818182,
+      "specialDelta": -2.272727272727273
     },
     {
       "number": 10,
@@ -100,7 +100,7 @@
       "special": 1,
       "beforeMain": 8,
       "beforeSpecial": 1,
-      "mainDelta": 2.2988505747126435,
+      "mainDelta": 2.272727272727273,
       "specialDelta": 0
     },
     {
@@ -109,8 +109,8 @@
       "special": 4,
       "beforeMain": 11,
       "beforeSpecial": 5,
-      "mainDelta": 5.747126436781609,
-      "specialDelta": -1.1494252873563218
+      "mainDelta": 5.681818181818182,
+      "specialDelta": -1.1363636363636365
     },
     {
       "number": 12,
@@ -118,8 +118,8 @@
       "special": 0,
       "beforeMain": 11,
       "beforeSpecial": 2,
-      "mainDelta": 1.1494252873563218,
-      "specialDelta": -2.2988505747126435
+      "mainDelta": 1.1363636363636365,
+      "specialDelta": -2.272727272727273
     },
     {
       "number": 13,
@@ -127,8 +127,8 @@
       "special": 5,
       "beforeMain": 10,
       "beforeSpecial": 4,
-      "mainDelta": -3.4482758620689653,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": -3.4090909090909087,
+      "specialDelta": 1.1363636363636365
     },
     {
       "number": 14,
@@ -136,7 +136,7 @@
       "special": 1,
       "beforeMain": 10,
       "beforeSpecial": 1,
-      "mainDelta": 1.1494252873563218,
+      "mainDelta": 1.1363636363636365,
       "specialDelta": 0
     },
     {
@@ -145,44 +145,44 @@
       "special": 0,
       "beforeMain": 11,
       "beforeSpecial": 3,
-      "mainDelta": -2.2988505747126435,
-      "specialDelta": -3.4482758620689653
+      "mainDelta": -2.272727272727273,
+      "specialDelta": -3.4090909090909087
     },
     {
       "number": 16,
       "main": 9,
       "special": 1,
-      "beforeMain": 10,
+      "beforeMain": 11,
       "beforeSpecial": 0,
-      "mainDelta": -1.1494252873563218,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": -2.272727272727273,
+      "specialDelta": 1.1363636363636365
     },
     {
       "number": 17,
       "main": 12,
-      "special": 1,
+      "special": 2,
       "beforeMain": 14,
       "beforeSpecial": 0,
-      "mainDelta": -2.2988505747126435,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": -2.272727272727273,
+      "specialDelta": 2.272727272727273
     },
     {
       "number": 18,
-      "main": 14,
+      "main": 15,
       "special": 0,
       "beforeMain": 15,
       "beforeSpecial": 1,
-      "mainDelta": -1.1494252873563218,
-      "specialDelta": -1.1494252873563218
+      "mainDelta": 0,
+      "specialDelta": -1.1363636363636365
     },
     {
       "number": 19,
-      "main": 10,
+      "main": 11,
       "special": 4,
       "beforeMain": 12,
       "beforeSpecial": 1,
-      "mainDelta": -2.2988505747126435,
-      "specialDelta": 3.4482758620689653
+      "mainDelta": -1.1363636363636365,
+      "specialDelta": 3.4090909090909087
     },
     {
       "number": 20,
@@ -190,8 +190,8 @@
       "special": 3,
       "beforeMain": 8,
       "beforeSpecial": 2,
-      "mainDelta": 4.597701149425287,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": 4.545454545454546,
+      "specialDelta": 1.1363636363636365
     },
     {
       "number": 21,
@@ -199,8 +199,8 @@
       "special": 2,
       "beforeMain": 9,
       "beforeSpecial": 0,
-      "mainDelta": 1.1494252873563218,
-      "specialDelta": 2.2988505747126435
+      "mainDelta": 1.1363636363636365,
+      "specialDelta": 2.272727272727273
     },
     {
       "number": 22,
@@ -208,8 +208,8 @@
       "special": 1,
       "beforeMain": 13,
       "beforeSpecial": 0,
-      "mainDelta": -8.045977011494253,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": -7.954545454545454,
+      "specialDelta": 1.1363636363636365
     },
     {
       "number": 23,
@@ -217,8 +217,8 @@
       "special": 3,
       "beforeMain": 13,
       "beforeSpecial": 1,
-      "mainDelta": -4.597701149425287,
-      "specialDelta": 2.2988505747126435
+      "mainDelta": -4.545454545454546,
+      "specialDelta": 2.272727272727273
     },
     {
       "number": 24,
@@ -226,17 +226,17 @@
       "special": 1,
       "beforeMain": 13,
       "beforeSpecial": 3,
-      "mainDelta": -6.896551724137931,
-      "specialDelta": -2.2988505747126435
+      "mainDelta": -6.8181818181818175,
+      "specialDelta": -2.272727272727273
     },
     {
       "number": 25,
       "main": 12,
       "special": 0,
-      "beforeMain": 9,
+      "beforeMain": 10,
       "beforeSpecial": 2,
-      "mainDelta": 3.4482758620689653,
-      "specialDelta": -2.2988505747126435
+      "mainDelta": 2.272727272727273,
+      "specialDelta": -2.272727272727273
     },
     {
       "number": 26,
@@ -244,7 +244,7 @@
       "special": 0,
       "beforeMain": 11,
       "beforeSpecial": 0,
-      "mainDelta": 2.2988505747126435,
+      "mainDelta": 2.272727272727273,
       "specialDelta": 0
     },
     {
@@ -253,8 +253,8 @@
       "special": 3,
       "beforeMain": 9,
       "beforeSpecial": 2,
-      "mainDelta": -1.1494252873563218,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": -1.1363636363636365,
+      "specialDelta": 1.1363636363636365
     },
     {
       "number": 28,
@@ -262,8 +262,8 @@
       "special": 4,
       "beforeMain": 22,
       "beforeSpecial": 0,
-      "mainDelta": -10.344827586206897,
-      "specialDelta": 4.597701149425287
+      "mainDelta": -10.227272727272728,
+      "specialDelta": 4.545454545454546
     },
     {
       "number": 29,
@@ -271,8 +271,8 @@
       "special": 3,
       "beforeMain": 3,
       "beforeSpecial": 1,
-      "mainDelta": 10.344827586206897,
-      "specialDelta": 2.2988505747126435
+      "mainDelta": 10.227272727272728,
+      "specialDelta": 2.272727272727273
     },
     {
       "number": 30,
@@ -280,8 +280,8 @@
       "special": 1,
       "beforeMain": 8,
       "beforeSpecial": 2,
-      "mainDelta": 2.2988505747126435,
-      "specialDelta": -1.1494252873563218
+      "mainDelta": 2.272727272727273,
+      "specialDelta": -1.1363636363636365
     },
     {
       "number": 31,
@@ -289,8 +289,8 @@
       "special": 3,
       "beforeMain": 7,
       "beforeSpecial": 2,
-      "mainDelta": 11.494252873563218,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": 11.363636363636363,
+      "specialDelta": 1.1363636363636365
     },
     {
       "number": 32,
@@ -298,8 +298,8 @@
       "special": 0,
       "beforeMain": 12,
       "beforeSpecial": 2,
-      "mainDelta": -2.2988505747126435,
-      "specialDelta": -2.2988505747126435
+      "mainDelta": -2.272727272727273,
+      "specialDelta": -2.272727272727273
     },
     {
       "number": 33,
@@ -307,8 +307,8 @@
       "special": 1,
       "beforeMain": 12,
       "beforeSpecial": 2,
-      "mainDelta": -3.4482758620689653,
-      "specialDelta": -1.1494252873563218
+      "mainDelta": -3.4090909090909087,
+      "specialDelta": -1.1363636363636365
     },
     {
       "number": 34,
@@ -316,7 +316,7 @@
       "special": 3,
       "beforeMain": 10,
       "beforeSpecial": 3,
-      "mainDelta": 5.747126436781609,
+      "mainDelta": 5.681818181818182,
       "specialDelta": 0
     },
     {
@@ -325,8 +325,8 @@
       "special": 2,
       "beforeMain": 10,
       "beforeSpecial": 0,
-      "mainDelta": 3.4482758620689653,
-      "specialDelta": 2.2988505747126435
+      "mainDelta": 3.4090909090909087,
+      "specialDelta": 2.272727272727273
     },
     {
       "number": 36,
@@ -334,8 +334,8 @@
       "special": 2,
       "beforeMain": 11,
       "beforeSpecial": 0,
-      "mainDelta": -5.747126436781609,
-      "specialDelta": 2.2988505747126435
+      "mainDelta": -5.681818181818182,
+      "specialDelta": 2.272727272727273
     },
     {
       "number": 37,
@@ -343,26 +343,26 @@
       "special": 0,
       "beforeMain": 18,
       "beforeSpecial": 0,
-      "mainDelta": -9.195402298850574,
+      "mainDelta": -9.090909090909092,
       "specialDelta": 0
     },
     {
       "number": 38,
-      "main": 5,
+      "main": 6,
       "special": 3,
-      "beforeMain": 9,
+      "beforeMain": 10,
       "beforeSpecial": 1,
-      "mainDelta": -4.597701149425287,
-      "specialDelta": 2.2988505747126435
+      "mainDelta": -4.545454545454546,
+      "specialDelta": 2.272727272727273
     },
     {
       "number": 39,
-      "main": 5,
+      "main": 6,
       "special": 0,
       "beforeMain": 13,
       "beforeSpecial": 2,
-      "mainDelta": -9.195402298850574,
-      "specialDelta": -2.2988505747126435
+      "mainDelta": -7.954545454545454,
+      "specialDelta": -2.272727272727273
     },
     {
       "number": 40,
@@ -370,8 +370,8 @@
       "special": 2,
       "beforeMain": 8,
       "beforeSpecial": 3,
-      "mainDelta": 4.597701149425287,
-      "specialDelta": -1.1494252873563218
+      "mainDelta": 4.545454545454546,
+      "specialDelta": -1.1363636363636365
     },
     {
       "number": 41,
@@ -379,16 +379,16 @@
       "special": 2,
       "beforeMain": 4,
       "beforeSpecial": 2,
-      "mainDelta": 9.195402298850574,
+      "mainDelta": 9.090909090909092,
       "specialDelta": 0
     },
     {
       "number": 42,
-      "main": 10,
+      "main": 11,
       "special": 2,
       "beforeMain": 9,
       "beforeSpecial": 2,
-      "mainDelta": 1.1494252873563218,
+      "mainDelta": 2.272727272727273,
       "specialDelta": 0
     },
     {
@@ -397,7 +397,7 @@
       "special": 3,
       "beforeMain": 6,
       "beforeSpecial": 3,
-      "mainDelta": 4.597701149425287,
+      "mainDelta": 4.545454545454546,
       "specialDelta": 0
     },
     {
@@ -406,8 +406,8 @@
       "special": 3,
       "beforeMain": 18,
       "beforeSpecial": 2,
-      "mainDelta": -12.643678160919542,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": -12.5,
+      "specialDelta": 1.1363636363636365
     },
     {
       "number": 45,
@@ -415,8 +415,8 @@
       "special": 0,
       "beforeMain": 10,
       "beforeSpecial": 4,
-      "mainDelta": 1.1494252873563218,
-      "specialDelta": -4.597701149425287
+      "mainDelta": 1.1363636363636365,
+      "specialDelta": -4.545454545454546
     },
     {
       "number": 46,
@@ -424,8 +424,8 @@
       "special": 4,
       "beforeMain": 15,
       "beforeSpecial": 3,
-      "mainDelta": -8.045977011494253,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": -7.954545454545454,
+      "specialDelta": 1.1363636363636365
     },
     {
       "number": 47,
@@ -433,17 +433,17 @@
       "special": 2,
       "beforeMain": 8,
       "beforeSpecial": 0,
-      "mainDelta": 11.494252873563218,
-      "specialDelta": 2.2988505747126435
+      "mainDelta": 11.363636363636363,
+      "specialDelta": 2.272727272727273
     },
     {
       "number": 48,
       "main": 7,
       "special": 3,
-      "beforeMain": 9,
+      "beforeMain": 10,
       "beforeSpecial": 2,
-      "mainDelta": -2.2988505747126435,
-      "specialDelta": 1.1494252873563218
+      "mainDelta": -3.4090909090909087,
+      "specialDelta": 1.1363636363636365
     },
     {
       "number": 49,
@@ -451,8 +451,8 @@
       "special": 2,
       "beforeMain": 9,
       "beforeSpecial": 3,
-      "mainDelta": -4.597701149425287,
-      "specialDelta": -1.1494252873563218
+      "mainDelta": -4.545454545454546,
+      "specialDelta": -1.1363636363636365
     }
   ]
 }
