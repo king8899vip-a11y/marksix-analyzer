@@ -1,3 +1,4 @@
+import {readPredictionArchives} from './prediction-archives.mjs';
 import schedule from '../schedule.js';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 const history=JSON.parse(await readFile('data/history.json','utf8'));
@@ -14,18 +15,13 @@ if(file&&Date.now()<Date.parse(history.nextDraw.date+'T13:30:00Z'))try{await rea
 
 // Publish a read-only dashboard view from immutable per-issue prediction files.
 // Past predictions are never regenerated and missing archives are never backfilled.
-const {readdir}=await import('node:fs/promises');
-const entries=(await readdir('data/predictions')).filter(n=>/^special-\d{2}-\d{3}\.json$/.test(n));
 const byIssue=new Map(history.draws.map(d=>[d.issue,d]));
 const records=[];
-for(const name of entries){
-  const item=JSON.parse(await readFile('data/predictions/'+name,'utf8'));
-  if(!/^\d{2}\/\d{3}$/.test(item.targetIssue)||!Array.isArray(item.top10)||item.top10.length!==10)continue;
-  if(new Set(item.top10.map(x=>x.number)).size!==10||item.top10.some(x=>!Number.isInteger(x.number)||x.number<1||x.number>49))continue;
+for(const item of await readPredictionArchives(history,new URL('../data/predictions/',import.meta.url))){
   const actual=byIssue.get(item.targetIssue);
-  if(actual&&(!Number.isFinite(Date.parse(item.generatedAt))||Date.parse(item.generatedAt)>=Date.parse(actual.date+'T13:30:00Z')||item.sourceThroughIssue>=item.targetIssue))continue;
   records.push({
     targetIssue:item.targetIssue,sourceThroughIssue:item.sourceThroughIssue,
+    ...(item.originalTargetIssue?{originalTargetIssue:item.originalTargetIssue,archiveCorrection:item.archiveCorrection}:{}),
     generatedAt:item.generatedAt,model:item.model,
     top10:item.top10,actualSpecial:actual?.special??null,
     hitRank:actual?item.top10.findIndex(x=>x.number===actual.special)+1||null:null

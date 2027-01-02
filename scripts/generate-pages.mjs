@@ -1,3 +1,4 @@
+import {readPredictionArchives} from './prediction-archives.mjs';
 import schedule from '../schedule.js';
 import {generateComparison} from './generate-comparison.mjs';
 import {generatePortal} from './generate-portal.mjs';
@@ -51,18 +52,11 @@ async function specialRecentTenHtml(wrapperId=''){
  const latest20=fifth.slice(-20).reverse();
  const recordByIssue=new Map();
  const pad=n=>String(n).padStart(2,'0');
+ const archives=await readPredictionArchives(h,new URL('data/predictions/',root));
+ const archiveByIssue=new Map(archives.map(archive=>[archive.targetIssue,archive]));
  for(const draw of latest20){
-  const slug=draw.issue.replace('/','-');
-  let archive=null;
-  try{archive=JSON.parse(await readFile(new URL('data/predictions/special-'+slug+'.json',root),'utf8'))}
-  catch(e){if(e.code!=='ENOENT')throw e}
-  const valid=archive&&archive.targetIssue===draw.issue&&archive.sourceThroughIssue<draw.issue
-   &&Array.isArray(archive.top10)&&archive.top10.length===10
-   &&new Set(archive.top10.map(x=>x.number)).size===10
-   &&archive.top10.every(x=>Number.isInteger(x.number)&&x.number>=1&&x.number<=49)
-   &&Number.isFinite(Date.parse(archive.generatedAt))
-   &&Date.parse(archive.generatedAt)<Date.parse(draw.date+'T13:30:00Z');
-  if(valid)recordByIssue.set(draw.issue,archive);
+  const archive=archiveByIssue.get(draw.issue);
+  if(archive)recordByIssue.set(draw.issue,archive);
  }
  const verified=latest20.filter(x=>recordByIssue.has(x.issue));
  const rankFor=(draw,archive)=>archive.top10.findIndex(x=>x.number===draw.special);
@@ -86,10 +80,11 @@ async function specialRecentTenHtml(wrapperId=''){
    '<div class="forecast-review-ball'+(x.number===draw.special?' hit':'')+'"><b>'+pad(x.number)+'</b><small>#'+(i+1)+'</small></div>'
   ).join('');
   return '<details class="forecast-review-item"><summary class="forecast-review-issue-head">'
-   +heading+'<span class="forecast-review-result'+(position>=0?' hit':'')+'">'+status+'</span><span class="forecast-review-chevron" aria-hidden="true">⌄</span></summary>'
+   +heading+'<span class="forecast-review-result'+(position>=0?' hit':'')+'">'+status+(archive.originalTargetIssue?'（原標 '+esc(archive.originalTargetIssue)+'）':'')+'</span><span class="forecast-review-chevron" aria-hidden="true">⌄</span></summary>'
    +'<div class="forecast-review-expanded"><p>當期開獎前預測 Top10（依原始排名）</p><div class="forecast-review-balls">'+balls+'</div>'
    +'<p class="forecast-review-note">依據至第 '+esc(archive.sourceThroughIssue)+' 期 · 預測保存：'+esc(archive.generatedAt)+' UTC</p>'
-   +'<a href="/marksix-analyzer/data/predictions/special-'+draw.issue.replace('/','-')+'.json" rel="noopener noreferrer">查看原始預測檔案</a></div></details>';
+   +(archive.originalTargetIssue?'<p class="forecast-review-note">跨年期號更正：原標第 '+esc(archive.originalTargetIssue)+' 期，對應官方第 '+esc(draw.issue)+' 期；原始預測檔案、號碼、排名及存檔時間保持不變。</p>':'')
+   +'<a href="/marksix-analyzer/data/predictions/special-'+(archive.originalTargetIssue||draw.issue).replace('/','-')+'.json" rel="noopener noreferrer">查看原始預測檔案</a></div></details>';
  }).join('');
  const summary='<div class="forecast-review-top-summary"><h3>最近20期已存檔預測驗證</h3><div class="forecast-review-top-grid">'+counts+'</div>'
   +'<p>僅統計開獎前已保存的預測，不補造歷史記錄。</p></div>';

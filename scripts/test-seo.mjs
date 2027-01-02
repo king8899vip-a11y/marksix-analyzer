@@ -87,7 +87,7 @@ assert(homepage.includes('styles.css?v=3.3.1'),'Stylesheet cache version stale')
 assert(specialPage.includes('styles.css?v=3.3.1'),'Standalone stylesheet cache version stale');
 const compactScript=await read('compact-ui.js');
 assert(!compactScript.includes('fold(stat,'),'Compact script must never move live special stats outside their dynamic root');
-assert(homepage.includes('special-prediction.js?v=1.1.1'),'Last-ten script cache-bust missing');
+assert(homepage.includes('special-prediction.js?v=1.1.2'),'Last-ten script cache-bust missing');
 assert(homepage.includes('compact-ui.js?v=1.0.8'),'Compact layout script cache-bust missing');
 assert(homepage.includes('香港六合彩最新開獎結果'),'Homepage latest-draw H1 missing');
 assert(homepage.includes('lang="zh-Hant"'),'Homepage Traditional Chinese locale missing');
@@ -98,3 +98,32 @@ for(const html of [draw,number,zodiac,method]){
  assert(html.includes('locale-zh-hant.js'),'Runtime locale localization missing');
 }
 console.log('SEO publishing checks PASS, entries='+urls.length+', latest='+latest.issue);
+
+// The original 26/138 archive was created for the next completed draw, 27/001.
+// Preserve the evidence and verify it once under the official result issue.
+const {normalizeArchive}=await import('./prediction-archives.mjs');
+const originalRollover=JSON.parse(await read('data/predictions/special-26-138.json'));
+const mapped=normalizeArchive(originalRollover,history.draws,new Set(['26/138']));
+assert.equal(originalRollover.targetIssue,'26/138');
+assert.equal(mapped.targetIssue,'27/001');
+assert.equal(mapped.originalTargetIssue,'26/138');
+assert.deepEqual(mapped.top10,originalRollover.top10);
+assert.equal(mapped.generatedAt,originalRollover.generatedAt);
+assert.equal(normalizeArchive({...originalRollover,generatedAt:'2027-01-02T13:31:00Z'},history.draws,new Set(['26/138'])),null);
+assert.equal(normalizeArchive(originalRollover,history.draws,new Set(['26/138','27/001'])).targetIssue,'26/138');
+const rolloverRecord=summary.verifiedHistory.find(r=>r.targetIssue==='27/001');
+if(history.draws.slice(0,20).some(r=>r.issue==='27/001')){
+ assert(rolloverRecord,'Rollover must count in verified results');
+ assert.equal(rolloverRecord.originalTargetIssue,'26/138');
+ assert.equal(rolloverRecord.actualSpecial,history.draws.find(r=>r.issue==='27/001').special);
+ assert.deepEqual(rolloverRecord.top10,originalRollover.top10);
+ assert.equal(summary.verifiedHistory.filter(r=>r.targetIssue==='27/001').length,1);
+ assert(!summary.verifiedHistory.some(r=>r.targetIssue==='26/138'));
+}
+if(history.draws.slice(0,10).some(r=>r.issue==='27/001')){
+ for(const html of [homepage,specialPage]){
+  assert(html.includes('原標 26/138'),'Original issue label missing');
+  assert(html.includes('special-26-138.json'),'Original archive link missing');
+ }
+}
+console.log('Rollover archive provenance, no backfill, and no double-count PASS');

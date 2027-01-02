@@ -113,7 +113,7 @@
    const position=prediction.top10.findIndex(x=>x.number===draw.special);
    if(position>=0)hits++;
    const list=prediction.top10.map(x=>x.number===draw.special?'<strong>'+fmt(x.number)+'</strong>':fmt(x.number)).join('、');
-   const ref='./data/predictions/special-'+safe(draw.issue.replace('/','-'))+'.json';
+   const ref='./data/predictions/special-'+safe((prediction.originalTargetIssue||draw.issue).replace('/','-'))+'.json';
    return '<div class="review-entry">'+head+'<span class="'+(position>=0?'review-hit':'')+'">'+(position>=0?'命中 Top'+(position+1):'未命中 Top10')+'</span></div><div class="review-nums">'+list+'</div><p class="forecast-meta">事前鎖定至第 '+safe(prediction.sourceThroughIssue)+' 期 · <a href="'+ref+'" target="_blank" rel="noopener noreferrer">原始預測檔案</a></p></div>';
   }).join('');
   return '<details class="review-ten"><summary>最近10期預測回顧（點擊展開）</summary><p class="forecast-meta">可核驗'+count+'期；Top10命中'+hits+'期'+(count?'（'+(hits/count*100).toFixed(1)+'%）':'')+'。紅色表示實際特別號在當期事前預測的排名，缺檔不計入。</p>'+items+'</details>';
@@ -136,7 +136,7 @@
    html+='<div class="section-head"><h2>上一期预测验证</h2></div>';
    if(previous){
     const hit=previous.hitRank;
-    html+=`<div class="forecast-card"><h3>第 ${safe(previous.targetIssue)} 期 · 实际特别号 ${fmt(previous.actualSpecial)}</h3><p>${hit?'命中 Top '+hit+'（红色标记）':'未命中 Top10'}</p><div class="forecast-pool">${numbers(previous.top10,previous.actualSpecial)}</div><p class="forecast-meta">本期号码沿用开奖前保存的预测档案，未按开奖结果重新排序。</p></div>`;
+    html+=`<div class="forecast-card"><h3>第 ${safe(previous.targetIssue)} 期 · 实际特别号 ${fmt(previous.actualSpecial)}</h3><p>${hit?'命中 Top '+hit+'（红色标记）':'未命中 Top10'}</p><div class="forecast-pool">${numbers(previous.top10,previous.actualSpecial)}</div>${previous.originalTargetIssue?'<p class="forecast-meta">跨年期號更正：原標第 '+safe(previous.originalTargetIssue)+' 期，原始存檔及時間不變。 <a href="./data/predictions/special-'+safe(previous.originalTargetIssue.replace('/','-'))+'.json">查看原始預測檔案</a></p>':''}<p class="forecast-meta">本期号码沿用开奖前保存的预测档案，未按开奖结果重新排序。</p></div>`;
    }else html+='<p class="forecast-meta">目前尚无可验证的旧期预测档案；不补造历史命中记录。</p>';
    // The approved screenshot-style history and statistics are pre-rendered
    // above this dashboard; do not append competing layouts below the forecast.
