@@ -1,3 +1,4 @@
+import schedule from '../schedule.js';
 import {generateComparison} from './generate-comparison.mjs';
 import {generatePortal} from './generate-portal.mjs';
 import {toTraditional} from './traditionalize.mjs';
@@ -9,7 +10,7 @@ const canonicalBase=domain?'https://'+domain:'https://king8899vip-a11y.github.io
 const h=JSON.parse(await readFile(new URL('data/history.json',root),'utf8'));
 const Z={horse:[1,13,25,37,49],snake:[2,14,26,38],dragon:[3,15,27,39],rabbit:[4,16,28,40],tiger:[5,17,29,41],ox:[6,18,30,42],mouse:[7,19,31,43],pig:[8,20,32,44],dog:[9,21,33,45],rooster:[10,22,34,46],monkey:[11,23,35,47],goat:[12,24,36,48]};
 const CN={horse:'马',snake:'蛇',dragon:'龙',rabbit:'兔',tiger:'虎',ox:'牛',mouse:'鼠',pig:'猪',dog:'狗',rooster:'鸡',monkey:'猴',goat:'羊'};
-const fifth=h.draws.filter(d=>d.issue>='26/047'&&d.issue<='26/999').sort((a,b)=>a.issue.localeCompare(b.issue));
+const fifth=h.draws.filter(d=>d.date>='2026-05-05').sort((a,b)=>a.issue.localeCompare(b.issue));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 
@@ -18,25 +19,25 @@ async function nextSpecialForecastHtml(wrapperId=''){
  // the draw, never regenerate predictions using the actual winning number.
  const last=fifth.at(-1);
  if(!last)return '';
- const next=last.issue.replace(/(\d+)$/,(_,n)=>String(Number(n)+1).padStart(3,'0'));
- const slug=next.replace('/','-');
+ const next=schedule.forecastTarget(h,last);
+ const slug=next?.replace('/','-');
  let archive=null;
- try{archive=JSON.parse(await readFile(new URL('data/predictions/special-'+slug+'.json',root),'utf8'))}
+ if(slug)try{archive=JSON.parse(await readFile(new URL('data/predictions/special-'+slug+'.json',root),'utf8'))}
  catch(e){if(e.code!=='ENOENT')throw e}
  const valid=archive&&archive.targetIssue===next&&archive.sourceThroughIssue===last.issue
   &&Array.isArray(archive.top10)&&archive.top10.length===10
   &&new Set(archive.top10.map(x=>x.number)).size===10
   &&archive.top10.every(x=>Number.isInteger(x.number)&&x.number>=1&&x.number<=49)
-  &&Number.isFinite(Date.parse(archive.generatedAt));
+  &&Number.isFinite(Date.parse(archive.generatedAt))&&Date.parse(archive.generatedAt)<Date.parse(h.nextDraw.date+'T13:30:00Z');
  const targetDate=h.nextDraw?.issue===next?h.nextDraw.date:null;
  const pad=n=>String(n).padStart(2,'0');
- const label='<div class="special-next-header"><span class="special-next-eyebrow">特別號觀察池 · 下一期預測</span><h2>第 '+esc(next)+' 期</h2>'+(targetDate?'<p>預定開獎日期：'+esc(targetDate)+'</p>':'')+'</div>';
+ const label='<div class="special-next-header"><span class="special-next-eyebrow">特別號觀察池 · 下一期預測</span><h2>'+(next?'第 '+esc(next)+' 期':'下期待官方公布')+'</h2>'+(targetDate?'<p>預定開獎日期：'+esc(targetDate)+'</p>':'')+'</div>';
  if(!valid){
-  return '<section class="special-next-forecast"'+(wrapperId?' id="'+esc(wrapperId)+'"':'')+' aria-label="下一期特別號預測">'+label+'<p class="special-next-note">下一期開獎前預測檔案尚未完成鎖定，暫不顯示未經存檔的號碼。</p></section>';
+  return '<section class="special-next-forecast"'+(wrapperId?' id="'+esc(wrapperId)+'"':'')+' data-result-issue="'+esc(last.issue)+'" aria-label="下一期特別號預測">'+label+'<p class="special-next-note">下一期開獎前預測檔案尚未完成鎖定，暫不顯示未經存檔的號碼。</p></section>';
  }
  const time=new Date(archive.generatedAt).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
  const balls=archive.top10.map((x,i)=>'<div class="special-next-ball"><b>'+pad(x.number)+'</b><small>Top'+(i+1)+'</small></div>').join('');
- return '<section class="special-next-forecast"'+(wrapperId?' id="'+esc(wrapperId)+'"':'')+' aria-label="下一期特別號預測">'
+ return '<section class="special-next-forecast"'+(wrapperId?' id="'+esc(wrapperId)+'"':'')+' data-result-issue="'+esc(last.issue)+'" aria-label="下一期特別號預測">'
   +label+'<div class="special-next-balls">'+balls+'</div>'
   +'<p class="special-next-note">依據截至第 '+esc(last.issue)+' 期的歷史資料 · 預測存檔時間：'+esc(time)+'（香港時間）</p>'
   +'<p class="special-next-note">前6名為重點觀察，完整保存Top10。排名僅供歷史研究，不代表公平開獎機率提高。</p>'

@@ -105,7 +105,8 @@ async function main() {
   if (oldHistory.draws?.[0] && draws[0].date < oldHistory.draws[0].date) fail('Official source regressed');
 
   const checkedAt=new Date().toISOString();
-  const nextDraw=await updateNextDraw(draws[0]);
+  let nextDraw=await updateNextDraw(draws[0]);
+  if(!nextDraw.issue&&schedule.forecastTarget(oldHistory,draws[0]))nextDraw=oldHistory.nextDraw;
   const source='香港赛马会';
   const sourceUrl='https://bet.hkjc.com/ch/marksix/results';
 

@@ -49,10 +49,7 @@
    // Use a conservative grace period after the advertised 21:30 draw.
    return today>next.date||(today===next.date&&hhmm>='21:45');
  }
- function nextIssue(issue){
-   const m=/^(\d{2})\/(\d{3})$/.exec(issue||'');
-   return m?m[1]+'/'+String(Number(m[2])+1).padStart(3,'0'):null;
- }
+ function nextIssue(data){return data?.nextTargetIssue||data?.current?.targetIssue||null;}
  const validForecast=record=>record&&/^\d{2}\/\d{3}$/.test(record.targetIssue||'')
    &&Array.isArray(record.top10)&&record.top10.length===10
    &&new Set(record.top10.map(x=>x.number)).size===10
@@ -64,7 +61,7 @@
    const output={...data};
    const history=[...(data.verifiedHistory||[])];
    const all=[data.current,data.previous,...history].filter(validForecast);
-   const locked=all.find(x=>x.targetIssue===draw.issue&&x.sourceThroughIssue<draw.issue);
+   const locked=all.find(x=>x.targetIssue===draw.issue&&x.sourceThroughIssue<draw.issue&&Date.parse(x.generatedAt)<Date.parse(draw.date+'T13:30:00Z'));
    if(locked){
      const hit=locked.top10.findIndex(x=>x.number===draw.special);
      const verified={...locked,actualSpecial:draw.special,hitRank:hit>=0?hit+1:null};
@@ -80,7 +77,8 @@
      output.previous=null;
    }
    output.latestResultIssue=draw.issue;
-   const target=nextIssue(draw.issue);
+   const target=window.MarkSixSchedule?.forecastTarget({nextDraw:window.MarkSixNextDraw},draw)||null;
+   output.nextTargetIssue=target;
    const possible=all.find(x=>x.targetIssue===target&&x.sourceThroughIssue===draw.issue);
    output.current=possible||null;
    if(!output.current&&target){
@@ -100,7 +98,7 @@
 
  function recentTenReview(data,draws){
   if(!Array.isArray(draws)||!draws.length)return '<p class="forecast-meta">暫無可核對的最近10期開獎資料。</p>';
-  const recent=draws.filter(x=>/^\\d{2}\\/\\d{3}$/.test(x.issue||'')&&Number.isInteger(x.special))
+  const recent=draws.filter(x=>/^\d{2}\/\d{3}$/.test(x.issue||'')&&Number.isInteger(x.special))
     .sort((a,b)=>b.issue.localeCompare(a.issue)).slice(0,10);
   const records=[data.previous,...(data.verifiedHistory||[])].filter(validForecast);
   const archived=new Map(records.filter(x=>x.sourceThroughIssue<x.targetIssue).map(x=>[x.targetIssue,x]));
@@ -132,7 +130,7 @@
     if(overdue)html+='<div class="forecast-card" role="status"><b>本期已到开奖时段，官方结果仍未同步。</b><p>第 '+safe(current.targetIssue)+' 期为开奖前锁定的历史预测，不是下一期的新预测。待官方结果确认后，会显示验证并生成下期预测。</p></div>';
     html+=`<div class="forecast-card"><h3>第 ${safe(current.targetIssue)} 期 · ${overdue?'待核实的开奖前预测':'开奖前锁定预测'}</h3><p class="forecast-meta">依据截至 ${safe(current.sourceThroughIssue)} 期历史记录 · 预测锁定时间：${safe(current.generatedAt?.replace('T',' ').slice(0,19))} UTC · 重点观察前6码，完整保留Top10</p><div class="forecast-pool">${numbers(current.top10,null)}</div><p class="forecast-meta">此处为历史数据模型排序，不代表公平开奖的客观命中概率提高。</p></div>`;
    }else if(!alreadyShowingNext){
-    const expected=nextIssue(data.latestResultIssue);
+    const expected=nextIssue(data);
     html+='<div class="forecast-card" role="status"><h3>第 '+safe(expected||'下一')+' 期预测待生成</h3><p>首页开奖结果已更新，但下一期的开奖前预测档案还没有同步完成。不会用上一期号码冒充新预测。</p><p class="forecast-meta">下方保留上一期已锁定的预测与开奖结果验证，数据生成后将自动刷新显示。</p></div>';
    }
    html+='<div class="section-head"><h2>上一期预测验证</h2></div>';
@@ -163,7 +161,7 @@
  // next issue's immutable archive without recomputing a prediction client-side.
  async function loadArchivedNext(data){
    const lastIssue=data?.latestResultIssue;
-   const expected=nextIssue(lastIssue);
+   const expected=nextIssue(data);
    if(!expected||data.current?.targetIssue===expected)return data;
    try{
      const url='./data/predictions/special-'+expected.replace('/','-')+'.json?t='+Date.now();

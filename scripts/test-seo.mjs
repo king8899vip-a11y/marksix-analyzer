@@ -1,3 +1,4 @@
+import schedule from '../schedule.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
@@ -5,7 +6,7 @@ const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 const homepage=await read('index.html');
 const sitemap=await read('sitemap.xml');
 const history=JSON.parse(await read('data/history.json'));
-const latest=history.draws.filter(d=>d.issue>='26/047'&&d.issue<='26/999').sort((a,b)=>b.issue.localeCompare(a.issue))[0];
+const latest=history.draws.filter(d=>d.date>='2026-05-05').sort((a,b)=>b.issue.localeCompare(a.issue))[0];
 const latestPath='draw/'+latest.issue.replace('/','-')+'/index.html';
 const [draw,number,zodiac,method]=await Promise.all([
   read(latestPath),read('number/07/index.html'),
@@ -42,7 +43,11 @@ assert(forecastScript.includes('reviewWasOpen'),'Ten-draw review should remain e
 assert(forecastScript.includes('fold-special-history'),'Twenty-draw metrics need their own in-place disclosure');
 const specialPage=await read('special/index.html');
 
-const expectedNextIssue=latest.issue.replace(/(\d+)$/,(_,n)=>String(Number(n)+1).padStart(3,'0'));
+const expectedNextIssue=schedule.forecastTarget(history,latest);
+const summary=JSON.parse(await read('data/predictions/summary.json'));
+assert.equal(summary.latestResultIssue,latest.issue);
+assert.equal(summary.nextTargetIssue,expectedNextIssue);
+if(summary.current){
 const nextArchive=JSON.parse(await read('data/predictions/special-'+expectedNextIssue.replace('/','-')+'.json'));
 assert.equal(nextArchive.targetIssue,expectedNextIssue,'Forecast target must match next issue');
 assert.equal(nextArchive.sourceThroughIssue,latest.issue,'Forecast must be based on latest confirmed issue');
@@ -56,6 +61,9 @@ for(const [html,name] of [[homepage,'homepage'],[specialPage,'standalone special
  assert(html.includes('styles.css?v=3.3.1'),name+' should load updated forecast stylesheet');
 }
 
+}else{
+ for(const html of [homepage,specialPage])assert(html.includes('下一期開獎前預測檔案尚未完成鎖定'),'Missing pending forecast status');
+}
 assert(homepage.includes('id="specialPredictionRecent10Fallback"'),'Static ten-period review fallback missing from homepage');
 assert(homepage.includes('最近10期預測回顧'),'Approved ten-period card heading missing from homepage');
 assert(homepage.indexOf('最近10期預測回顧')<homepage.indexOf('特別號觀察池（舊版統計'),'Approved review must precede legacy ranking');
@@ -69,7 +77,7 @@ for(const [html,name] of [[homepage,'homepage'],[specialPage,'standalone special
  assert(html.includes('forecast-review-top-grid'),name+' 4-column stats grid missing');
  assert(html.includes('forecast-review-accordion'),name+' 10-period expanded disclosure missing');
  assert(html.includes('forecast-review-metrics'),name+' 3-value metrics card missing');
- assert.equal((html.match(/class="forecast-review-item"/g)||[]).length,10,name+' must have exactly 10 individual tappable forecasts');
+ assert.equal((html.match(/class="forecast-review-item(?: forecast-review-missing)?"/g)||[]).length,10,name+' must have exactly 10 individual tappable forecasts');
  assert(html.includes('forecast-review-result hit'),name+' should highlight hit ranks in red');
 }
 const approvedStyles=await read('styles.css');
@@ -79,7 +87,7 @@ assert(homepage.includes('styles.css?v=3.3.1'),'Stylesheet cache version stale')
 assert(specialPage.includes('styles.css?v=3.3.1'),'Standalone stylesheet cache version stale');
 const compactScript=await read('compact-ui.js');
 assert(!compactScript.includes('fold(stat,'),'Compact script must never move live special stats outside their dynamic root');
-assert(homepage.includes('special-prediction.js?v=1.1.0'),'Last-ten script cache-bust missing');
+assert(homepage.includes('special-prediction.js?v=1.1.1'),'Last-ten script cache-bust missing');
 assert(homepage.includes('compact-ui.js?v=1.0.8'),'Compact layout script cache-bust missing');
 assert(homepage.includes('香港六合彩最新開獎結果'),'Homepage latest-draw H1 missing');
 assert(homepage.includes('lang="zh-Hant"'),'Homepage Traditional Chinese locale missing');

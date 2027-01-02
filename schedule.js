@@ -26,5 +26,9 @@
   const time='21点30分';
   return '下期开奖时间：'+year+'年'+month+'月'+day+'日 '+time+'，'+weekday;
  }
- const api={parse,pending,text};if(typeof module==='object')module.exports=api;else root.MarkSixSchedule=api;
+ function forecastTarget(history,latest){
+  const n=history?.nextDraw;
+  return n?.basedOnIssue===latest?.issue&&/^\d{2}\/\d{3}$/.test(n.issue||'')&&n.issue>latest.issue&&validDate(n.date||'')&&n.date>=latest.date&&['confirmed','date_confirmed'].includes(n.status)?n.issue:null;
+ }
+ const api={parse,pending,text,forecastTarget};if(typeof module==='object')module.exports=api;else root.MarkSixSchedule=api;
 })(globalThis);

@@ -65,7 +65,7 @@ function specialWalkForwardBacktest(draws,minTrain=20){
  return{total:rows.length,coverage,rows}
 }
 function recalc(history){
- const draws=history.draws.filter(d=>d.issue>='26/047'&&d.issue<='26/999').sort((a,b)=>a.issue.localeCompare(b.issue)),n=draws.length;
+ const draws=history.draws.filter(d=>d.date>='2026-05-05').sort((a,b)=>a.issue.localeCompare(b.issue)),n=draws.length;
  if(!n)return snapshot;
  const counts=Object.fromEntries(Array.from({length:49},(_,i)=>[i+1,0]));draws.forEach(d=>d.main.forEach(x=>counts[x]++));
  const zs=zodiacStats(draws),ss=specialStats(draws);
@@ -73,7 +73,7 @@ function recalc(history){
  return{...snapshot,nextDraw:history.nextDraw,checkedAt:history.checkedAt||new Date().toISOString(),latest,sampleCount:n,hotNumber:nr[0].n,hotZodiac:zs[0].name,numberRanking:nr.map((x,i)=>({n:x.n,label:x.label,score:`${x.v}次 / ${n}期`,note:i?'第五代累计':'当前正选频率最高'})),zodiacRanking:zs.map(x=>({name:x.name,nums:x.nums.map(v=>String(v).padStart(2,'0')).join(' · '),note:`近20期命中 ${x.recent20}/${x.recent20Total} (${x.recent20Rate.toFixed(1)}%) · 近10期 ${x.recent}/${x.recent10Total} · 近20期ROI ${x.recent20R>=0?'+':''}${x.recent20R.toFixed(1)}%`,trend:`评分 ${x.score.toFixed(1)}`})),specialPool:ss.slice(0,6).map(x=>x.n),specialRanking:ss.slice(0,12),specialBacktest:specialWalkForwardBacktest(draws)}
 }
 function walkForwardBacktest(history,minTrain=15){
- const draws=history.draws.filter(d=>d.issue>='26/047'&&d.issue<='26/999').sort((a,b)=>a.issue.localeCompare(b.issue));
+ const draws=history.draws.filter(d=>d.date>='2026-05-05').sort((a,b)=>a.issue.localeCompare(b.issue));
  const rows=[];
  for(let i=minTrain;i<draws.length;i++){
   const train=draws.slice(0,i),target=draws[i],rank=zodiacStats(train),pick=rank[0];
@@ -89,7 +89,7 @@ function walkForwardBacktest(history,minTrain=15){
 async function loadHistory(){const r=await fetch('./data/history.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('history');return r.json()}
 function renderLatest(){setText('#nextDrawSchedule',MarkSixSchedule.text(snapshot.nextDraw,snapshot.latest));setText('#sampleCount',snapshot.sampleCount);setText('#hotNumber',String(snapshot.hotNumber).padStart(2,'0'));setText('#hotZodiac',snapshot.hotZodiac);setText('#latestMeta',`${snapshot.latest.date} · ${snapshot.latest.issue}`);const w=document.querySelector('#latestBalls');w.innerHTML='';const withZodiac=(n,s=false)=>{const cell=document.createElement('div');cell.className='draw-number';cell.appendChild(ball(n,s));const label=document.createElement('small');label.className='draw-zodiac';label.textContent=zodiacOf(n);cell.appendChild(label);return cell};snapshot.latest.main.forEach(n=>w.appendChild(withZodiac(n)));const sp=document.querySelector('#specialBall');sp.innerHTML='';sp.appendChild(withZodiac(snapshot.latest.special,true));
  const liveDraw={issue:snapshot.latest.issue,date:snapshot.latest.date,special:snapshot.latest.special};
- window.MarkSixLatestDraw=liveDraw;
+ window.MarkSixLatestDraw=liveDraw;window.MarkSixNextDraw=snapshot.nextDraw;
  document.dispatchEvent(new CustomEvent('marksix:latest-draw',{detail:liveDraw}));
 }
 function renderRankings(){const nr=document.querySelector('#numberRanking');nr.innerHTML='';snapshot.numberRanking.forEach((x,i)=>nr.insertAdjacentHTML('beforeend',`<div class="rank-row"><div class="rank-no">${i+1}</div><div class="rank-main"><b>${String(x.n).padStart(2,'0')} · ${x.label}</b><small>${x.note}</small></div><div class="rank-value">${x.score}</div></div>`));const zr=document.querySelector('#zodiacRanking');zr.innerHTML='';snapshot.zodiacRanking.forEach((x,i)=>zr.insertAdjacentHTML('beforeend',`<div class="rank-row"><div class="rank-no">${i+1}</div><div class="rank-main"><b>${x.name} · ${x.nums}</b><small>${x.note}</small></div><div class="rank-value">${x.trend}</div></div>`));const sp=document.querySelector('#specialPool');sp.innerHTML='';snapshot.specialPool.forEach(n=>sp.insertAdjacentHTML('beforeend',`<span class="chip">${String(n).padStart(2,'0')}</span>`));let sr=document.querySelector('#specialRanking');if(sr){sr.innerHTML='';(snapshot.specialRanking||[]).forEach((x,i)=>sr.insertAdjacentHTML('beforeend',`<div class="rank-row"><div class="rank-no">${i+1}</div><div class="rank-main"><b>${String(x.n).padStart(2,'0')}</b><small>近5/10/20期 ${x.recent5}/${x.recent10}/${x.recent20} · 遗漏 ${x.gap==null?'未开过':x.gap+'期'} · 平均间隔 ${x.avgGap.toFixed(1)} · ${x.zodiacName||''}</small></div><div class="rank-value" title="近期 ${x.parts?.recent?.toFixed(1)||'-'} / 遗漏 ${x.parts?.gap?.toFixed(1)||'-'} / 周期 ${x.parts?.cycle?.toFixed(1)||'-'} / 历史频率 ${x.parts?.frequency?.toFixed(1)||'-'} / 正选活跃 ${x.parts?.main?.toFixed(1)||'-'} / 生肖辅助 ${x.parts?.zodiac?.toFixed(1)||'-'}">预测分 ${x.score.toFixed(1)}</div></div>`))}}
@@ -174,6 +174,7 @@ function renderStatus(){let s=document.querySelector('#updateStatus');if(!s){s=d
 // The official stream can publish a draw before GitHub Pages publishes the
 // matching *next* pre-draw forecast. Only switch to a new draw after the
 // complete, immutable draw+prediction bundle and page HTML are available.
+const displayedResultIssue=()=>document.querySelector('#specialNextForecastCard')?.getAttribute?.('data-result-issue')||null;
 const displayedNextForecast=()=>document.querySelector('#specialNextForecastCard .special-next-header h2')?.textContent?.match(/\d{2}\/\d{3}/)?.[0]||null;
 async function synchronizedDrawAndPrediction(expectedIssue){
  const nonce=Date.now();
@@ -185,24 +186,28 @@ async function synchronizedDrawAndPrediction(expectedIssue){
  const [drawHistory,forecast]=await Promise.all([historyResponse.json(),forecastResponse.json()]);
  const last=drawHistory?.draws?.[0];
  const next=forecast?.current;
- if(!last||!next||last.issue<expectedIssue||forecast.latestResultIssue!==last.issue
-  ||next.sourceThroughIssue!==last.issue||!/^\d{2}\/\d{3}$/.test(next.targetIssue||'')
+ if(!last||last.issue<expectedIssue||forecast.latestResultIssue!==last.issue)return null;
+ if(next&&(next.sourceThroughIssue!==last.issue||!/^\d{2}\/\d{3}$/.test(next.targetIssue||'')
   ||next.targetIssue<=last.issue||!Array.isArray(next.top10)||next.top10.length!==10
   ||new Set(next.top10.map(x=>x.number)).size!==10
-  ||!next.top10.every(x=>Number.isInteger(x.number)&&x.number>=1&&x.number<=49))return null;
+  ||!next.top10.every(x=>Number.isInteger(x.number)&&x.number>=1&&x.number<=49)
+  ||(drawHistory.nextDraw?.issue&&next.targetIssue!==drawHistory.nextDraw.issue)))return null;
  // CDN propagation can lag a pushed JSON file. Verify the HTML too before
  // refreshing to prevent landing on a half-updated page.
- const pageResponse=await fetch('./?syncProbe='+encodeURIComponent(next.targetIssue)+'&t='+nonce,{cache:'no-store'});
+ const pageResponse=await fetch('./?syncProbe='+encodeURIComponent(next?.targetIssue||last.issue)+'&t='+nonce,{cache:'no-store'});
  if(!pageResponse.ok)return null;
  const html=await pageResponse.text();
  if(!html.includes('id="specialNextForecastCard"')
-   ||!html.includes('第 '+next.targetIssue+' 期')
+   ||(next&&!html.includes('第 '+next.targetIssue+' 期'))
+   ||(!next&&(!html.includes('data-result-issue="'+last.issue+'"')||!html.includes('下一期開獎前預測檔案尚未完成鎖定')))
    ||!html.includes('forecast-review-top-summary'))return null;
  return {last,next,drawHistory,forecast};
 }
 function activateSynchronizedPage(bundle){
  const displayed=displayedNextForecast();
- if(displayed===bundle.next.targetIssue)return false;
+ const visibleResult=displayedResultIssue();
+ if(bundle.next&&displayed===bundle.next.targetIssue&&(!visibleResult||visibleResult===bundle.last.issue))return false;
+ if(!bundle.next&&visibleResult===bundle.last.issue&&displayed===(bundle.forecast.nextTargetIssue||null))return false;
  const url=new URL(window.location.href);
  url.searchParams.set('draw-sync',bundle.last.issue.replace('/','-'));
  const panel=document.querySelector('.page.active')?.id;
@@ -213,7 +218,7 @@ function activateSynchronizedPage(bundle){
 async function refreshResults(){try{
  const loaded=await loadHistory();
  const currentStaticTarget=displayedNextForecast();
- if(currentStaticTarget&&loaded?.draws?.[0]?.issue>=currentStaticTarget){
+ if((currentStaticTarget&&loaded?.draws?.[0]?.issue>=currentStaticTarget)||(displayedResultIssue()&&loaded?.draws?.[0]?.issue>displayedResultIssue())||(!currentStaticTarget&&displayedResultIssue())){
   const bundle=await synchronizedDrawAndPrediction(loaded.draws[0].issue);
   // Do not show a newer result with the old prediction card.
   if(!bundle)return;
@@ -245,7 +250,7 @@ button.addEventListener('click',check);document.addEventListener('visibilitychan
 
 function zodiacOf(n){return Object.keys(Z).find(z=>Z[z].includes(n))||''}
 function renderTrafficHub(h){
- const draws=h.draws.filter(d=>d.issue>='26/047'&&d.issue<='26/999').sort((a,b)=>a.issue.localeCompare(b.issue));
+ const draws=h.draws.filter(d=>d.date>='2026-05-05').sort((a,b)=>a.issue.localeCompare(b.issue));
  const latest=draws.at(-1),traffic=document.querySelector('#trafficHub'),nums=document.querySelector('#numberHub'),zods=document.querySelector('#zodiacHub');
  if(!traffic||!nums||!zods||!latest)return;
  traffic.innerHTML='';

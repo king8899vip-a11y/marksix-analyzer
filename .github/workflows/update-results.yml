@@ -126,22 +126,48 @@ jobs:
           const latest=history.draws[0];
           const next=forecast.current;
           const html=readFileSync('index.html','utf8');
-          if(!latest||!next||forecast.latestResultIssue!==latest.issue
-             ||next.sourceThroughIssue!==latest.issue||next.actualSpecial!==null
-             ||!Array.isArray(next.top10)||next.top10.length!==10
-             ||!html.includes('第 '+next.targetIssue+' 期')
-             ||!html.includes('forecast-review-top-summary'))
+          if(!latest||forecast.latestResultIssue!==latest.issue
+             ||forecast.nextTargetIssue!==(history.nextDraw?.issue||null)
+             ||!html.includes('forecast-review-top-summary')
+             ||(next&&(next.targetIssue!==forecast.nextTargetIssue
+                ||next.sourceThroughIssue!==latest.issue||next.actualSpecial!==null
+                ||!Array.isArray(next.top10)||next.top10.length!==10
+                ||!html.includes('第 '+next.targetIssue+' 期')))
+             ||(!next&&!html.includes('下一期開獎前預測檔案尚未完成鎖定')))
               throw Error('Refusing to publish mismatched draw and prediction');
           const special=readFileSync('special/index.html','utf8');
-          if(!special.includes('第 '+next.targetIssue+' 期'))throw Error('Special page out of sync');
-          console.log('SYNCHRONIZED_PUBLICATION_READY',latest.issue,'=>',next.targetIssue);
+          if(next&&!special.includes('第 '+next.targetIssue+' 期'))throw Error('Special page out of sync');
+          console.log('SYNCHRONIZED_PUBLICATION_READY',latest.issue,'=>',next?.targetIssue||'pending');
           NODE
+      - name: Wait for existing branch deployment before fallback
+        id: live
+        shell: bash
+        run: |
+          # On repositories already publishing from main, avoid racing the
+          # automatic Pages deployment. Fall back to Actions only if needed.
+          for i in $(seq 1 12); do
+            nonce="$(date +%s)-$i"
+            if curl -fsSL --compressed --max-time 10 "https://yjyq.com/data/snapshot.json?verify=$nonce" -o /tmp/live-snapshot.json &&
+               cmp -s data/snapshot.json /tmp/live-snapshot.json &&
+               curl -fsSL --compressed --max-time 10 "https://yjyq.com/data/predictions/summary.json?verify=$nonce" -o /tmp/live-forecast.json &&
+               cmp -s data/predictions/summary.json /tmp/live-forecast.json &&
+               curl -fsSL --compressed --max-time 10 "https://yjyq.com/?verify=$nonce" -o /tmp/live-index.html &&
+               cmp -s index.html /tmp/live-index.html; then
+              echo "matched=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "matched=false" >> "$GITHUB_OUTPUT"
       - name: Configure GitHub Pages
+        if: steps.live.outputs.matched != 'true'
         uses: actions/configure-pages@v5
       - name: Upload current Pages artifact
+        if: steps.live.outputs.matched != 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: '.'
       - name: Deploy updated draw and prediction together
+        if: steps.live.outputs.matched != 'true'
         id: deployment
         uses: actions/deploy-pages@v4

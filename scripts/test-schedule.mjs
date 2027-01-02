@@ -57,3 +57,11 @@ console.log('Official updater fixtures and unavailable source PASS');
 
 const delayed=schedule.parse([{...row,drawDate:'2026-10-24+08:00'}],latest);
 assert.equal(schedule.text(delayed,latest,new Date('2026-10-21')),'下期开奖时间：2026年10月24日 21点30分，星期六');
+
+// The official issue is the source of truth at calendar rollover.
+const yearEnd={issue:'26/137',date:'2026-12-27'};
+const yearStart=schedule.parse([{...row,year:2027,no:1,drawDate:'2027-01-02'}],yearEnd);
+assert.equal(schedule.forecastTarget({nextDraw:yearStart},yearEnd),'27/001');
+assert.equal(schedule.forecastTarget({nextDraw:schedule.pending(yearEnd)},yearEnd),null);
+assert.equal(schedule.forecastTarget({nextDraw:yearStart},{issue:'27/001',date:'2027-01-02'}),null);
+console.log('Forecast target rollover and unknown schedule PASS');
