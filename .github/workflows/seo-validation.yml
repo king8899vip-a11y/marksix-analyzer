@@ -1,0 +1,38 @@
+name: SEO validation
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/seo-validation.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/generate-portal.mjs
+      - run: node scripts/test-update.mjs
+      - run: node scripts/test-comparison.mjs
+      - run: node scripts/generate-pages.mjs
+      - name: Verify generated landing pages and sitemap
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync as read} from 'node:fs';
+          const draw=read('draw/index.html','utf8');
+          const zodiac=read('zodiac/index.html','utf8');
+          const number=read('number/index.html','utf8');
+          assert.equal((draw.match(/class="archive-row"/g)||[]).length,100);
+          assert.equal(new Set([...draw.matchAll(/id="draw-([^"]+)"/g)].map(x=>x[1])).size,100);
+          assert.match(zodiac,/2026年12生肖號碼對照/);
+          assert.match(number,/生肖號碼對照表/);
+          const sitemap=read('sitemap.xml','utf8');
+          for(const path of ['draw','zodiac','number']){
+            assert.ok(sitemap.includes('https://yjyq.com/'+path+'/'));
+            assert.ok(read(path+'/index.html','utf8').includes('rel="canonical" href="https://yjyq.com/'+path+'/'));
+          }
+          JS
